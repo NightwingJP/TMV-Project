@@ -77,6 +77,20 @@ function removeFavorite(productId) {
   renderFavorites();
 }
 
+// Sincroniza favoritos guardados con la lista activa de productos en BD
+function syncFavoritesWithCatalog(activeProducts) {
+  const favorites = getFavorites();
+  if (favorites.length === 0) return;
+
+  const activeById = new Map(activeProducts.map((p) => [String(p.id), p]));
+  const synced = favorites
+    .filter((fav) => activeById.has(String(fav.id)))
+    .map((fav) => activeById.get(String(fav.id)));
+
+  saveFavorites(synced);
+  renderFavorites();
+}
+
 // Inicializar eventos y recuperar favoritos
 export function initFavorites() {
   // Evento para agregar favoritos
@@ -87,6 +101,13 @@ export function initFavorites() {
   // Evento para eliminar favoritos
   document.addEventListener("favorites:remove", (event) => {
     removeFavorite(event.detail.id);
+  });
+
+  // Sincronizar cuando el catálogo cargue desde el backend
+  document.addEventListener("catalog:products-loaded", (event) => {
+    if (Array.isArray(event.detail?.products)) {
+      syncFavoritesWithCatalog(event.detail.products);
+    }
   });
 
   // Recuperar favoritos al cargar la página
