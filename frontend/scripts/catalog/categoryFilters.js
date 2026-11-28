@@ -1,12 +1,18 @@
-import { getProducts } from "./productsData.js";
-import { createProductCard } from "./productCard.js";
-import { paginateItems, renderPagination, DEFAULT_ITEMS_PER_PAGE } from "./pagination.js";
+// ==========================================================================
+// TMV - Filtros por Categoría del Catálogo (categoryFilters.js)
+// ==========================================================================
 
 const categoryState = {
     products: [],
-    selectedCategory: "all",
-    currentPage: 1
+    selectedCategory: "all"
 };
+
+function emitCategoryChange() {
+    document.dispatchEvent(new CustomEvent("catalog:filters-changed", {
+        bubbles: true,
+        detail: { selectedCategory: categoryState.selectedCategory }
+    }));
+}
 
 function renderCategoryOptions() {
     const container = document.getElementById("category-filters");
@@ -15,24 +21,30 @@ function renderCategoryOptions() {
     const categories = [...new Set(categoryState.products
         .map((product) => product.category?.trim())
         .filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
-    const options = [{ value: "all", label: "Todas las categorías" },
-        ...categories.map((category) => ({ value: category, label: category }))];
+
+    const options = [
+        { value: "all", label: "Todas las categorías" },
+        ...categories.map((category) => ({ value: category, label: category }))
+    ];
+
     const fragment = document.createDocumentFragment();
 
     options.forEach(({ value, label }) => {
         const option = document.createElement("label");
         option.className = "category-filter";
+
         const radio = document.createElement("input");
         radio.type = "radio";
         radio.name = "catalog-category";
         radio.value = value;
         radio.checked = value === categoryState.selectedCategory;
+
         radio.addEventListener("change", () => {
             if (!radio.checked) return;
             categoryState.selectedCategory = value;
-            categoryState.currentPage = 1;
-            renderProducts();
+            emitCategoryChange();
         });
+
         const text = document.createElement("span");
         text.textContent = label;
         option.append(radio, text);
@@ -42,78 +54,31 @@ function renderCategoryOptions() {
     container.replaceChildren(fragment);
 }
 
-function renderProducts() {
-    const grid = document.getElementById("products-grid");
-    const pagination = document.getElementById("pagination");
-    const count = document.getElementById("product-count");
-    if (!grid) return;
-
-    const filteredProducts = categoryState.selectedCategory === "all"
-        ? categoryState.products
-        : categoryState.products.filter((product) => product.category === categoryState.selectedCategory);
-
-    if (filteredProducts.length === 0) {
-        grid.innerHTML = '<div class="products-empty text-center py-5"><p class="status-message">No hay productos en esta categoría.</p></div>';
-        if (pagination) pagination.style.display = "none";
-        if (count) count.textContent = "0 productos disponibles";
-        return;
-    }
-
-    const { paginatedItems, totalItems, startIndex, endIndex } = paginateItems(
-        filteredProducts, categoryState.currentPage, DEFAULT_ITEMS_PER_PAGE
-    );
-    const fragment = document.createDocumentFragment();
-    paginatedItems.forEach((product) => fragment.appendChild(createProductCard(product)));
-    grid.replaceChildren(fragment);
-
-    if (pagination) {
-        renderPagination(pagination, {
-            totalItems,
-            currentPage: categoryState.currentPage,
-            itemsPerPage: DEFAULT_ITEMS_PER_PAGE,
-            onPageChange: (page) => {
-                categoryState.currentPage = page;
-                renderProducts();
-                (document.querySelector(".catalog-layout") || grid)
-                    .scrollIntoView({ behavior: "smooth", block: "start" });
-            }
-        });
-    }
-    if (count) {
-        count.textContent = "Mostrando " + (startIndex + 1) + "-" + endIndex + " de " + totalItems + " productos";
-    }
-}
-
 function initCategoryFilters() {
-    const grid = document.getElementById("products-grid");
-    if (!grid) return;
+    const container = document.getElementById("category-filters");
+    if (!container) return;
 
-    categoryState.products = getProducts();
-    renderCategoryOptions();
-    renderProducts();
+    document.addEventListener("catalog:products-loaded", (event) => {
+        const products = Array.isArray(event.detail?.products) ? event.detail.products : [];
+        categoryState.products = products;
+
+        if (categoryState.selectedCategory !== "all" &&
+            !products.some((p) => p.category === categoryState.selectedCategory)) {
+            categoryState.selectedCategory = "all";
+        }
+
+        renderCategoryOptions();
+    });
 
     document.getElementById("clear-filters")?.addEventListener("click", () => {
         categoryState.selectedCategory = "all";
-        categoryState.currentPage = 1;
         renderCategoryOptions();
-        renderProducts();
-    });
-
-    document.addEventListener("catalog:products-updated", (event) => {
-        if (!Array.isArray(event.detail?.products)) return;
-        categoryState.products = event.detail.products;
-        if (categoryState.selectedCategory !== "all" &&
-            !categoryState.products.some((product) => product.category === categoryState.selectedCategory)) {
-            categoryState.selectedCategory = "all";
-        }
-        categoryState.currentPage = 1;
-        renderCategoryOptions();
-        renderProducts();
+        emitCategoryChange();
     });
 }
 
 if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => setTimeout(initCategoryFilters, 0), { once: true });
+    document.addEventListener("DOMContentLoaded", initCategoryFilters, { once: true });
 } else {
     initCategoryFilters();
 }

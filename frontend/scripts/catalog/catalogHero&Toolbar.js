@@ -1,4 +1,6 @@
-import { getProducts } from "./productsData.js";
+// ==========================================================================
+// TMV - Barra de Búsqueda y Ordenamiento del Catálogo (catalogHero&Toolbar.js)
+// ==========================================================================
 
 const toolbarState = {
     searchTerm: "",
@@ -12,47 +14,32 @@ export function initToolbar() {
     if (searchInput) {
         searchInput.addEventListener("input", (e) => {
             toolbarState.searchTerm = e.target.value.trim().toLowerCase();
-            applyFiltersAndSort();
+            emitToolbarFilters();
         });
     }
 
     if (sortSelect) {
         sortSelect.addEventListener("change", (e) => {
             toolbarState.sortOption = e.target.value;
-            applyFiltersAndSort();
+            emitToolbarFilters();
         });
     }
+
+    document.getElementById("clear-filters")?.addEventListener("click", () => {
+        toolbarState.searchTerm = "";
+        toolbarState.sortOption = "default";
+        if (searchInput) searchInput.value = "";
+        if (sortSelect) sortSelect.value = "default";
+        emitToolbarFilters();
+    });
 }
 
-function applyFiltersAndSort() {
-    // 1. Obtener productos actualizados (incluye localStorage)
-    let processedProducts = getProducts();
-
-    // 2. Aplicar búsqueda por texto
-    if (toolbarState.searchTerm) {
-        processedProducts = processedProducts.filter(product =>
-            product.title.toLowerCase().includes(toolbarState.searchTerm) ||
-            product.description.toLowerCase().includes(toolbarState.searchTerm)
-        );
-    }
-
-    // 3. Aplicar ordenamiento
-    switch (toolbarState.sortOption) {
-        case "price-asc":
-            processedProducts.sort((a, b) => a.price - b.price);
-            break;
-        case "price-desc":
-            processedProducts.sort((a, b) => b.price - a.price);
-            break;
-        case "name-asc":
-            processedProducts.sort((a, b) => a.title.localeCompare(b.title, "es"));
-            break;
-    }
-
-    // 4. Emitir evento para que los módulos de la grilla se actualicen
-    const event = new CustomEvent("catalog:products-updated", {
+function emitToolbarFilters() {
+    document.dispatchEvent(new CustomEvent("catalog:filters-changed", {
         bubbles: true,
-        detail: { products: processedProducts }
-    });
-    document.dispatchEvent(event);
+        detail: {
+            searchTerm: toolbarState.searchTerm,
+            sortOption: toolbarState.sortOption
+        }
+    }));
 }

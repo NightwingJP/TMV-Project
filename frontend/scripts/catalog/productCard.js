@@ -47,6 +47,16 @@ export function createProductCard(product, options = {}) {
 
   price.appendChild(priceStrong);
 
+  const sinStock = typeof product.stock === "number" && product.stock <= 0;
+  let stockBadge = null;
+  if (sinStock) {
+    stockBadge = document.createElement("p");
+    stockBadge.className = "product-card-stock";
+    stockBadge.style.color = "#dc3545";
+    stockBadge.style.fontWeight = "700";
+    stockBadge.textContent = "Sin stock";
+  }
+
   // Fila de botones
   const actionsRow = document.createElement("div");
   actionsRow.className = "product-card-actions";
@@ -60,6 +70,13 @@ export function createProductCard(product, options = {}) {
 
   // Sincronizar cantidad del carrito
   function syncCardCartState() {
+    if (sinStock) {
+      addBtn.disabled = true;
+      addBtn.textContent = "Sin stock";
+      addBtn.classList.remove("in-cart");
+      return;
+    }
+
     const currentQty = getProductQuantity(product.id);
 
     if (currentQty > 0) {
@@ -146,7 +163,11 @@ export function createProductCard(product, options = {}) {
   detailText.setAttribute("tabindex", "0");
   detailText.textContent = "Ver detalle";
 
-  article.append(imgWrapper, title, desc, price, actionsRow, detailText);
+  if (stockBadge) {
+    article.append(imgWrapper, title, desc, price, stockBadge, actionsRow, detailText);
+  } else {
+    article.append(imgWrapper, title, desc, price, actionsRow, detailText);
+  }
 
   return article;
 }
