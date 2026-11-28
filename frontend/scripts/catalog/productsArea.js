@@ -2,22 +2,50 @@
 // TMV - Orquestador del Área de Productos (productsArea.js)
 // ==========================================================================
 
-import { getProducts } from "./productsData.js";
+import { fetchProducts } from "../services/product-service.js";
+import { setProductsCache } from "./productsData.js";
 import { createProductCard } from "./productCard.js";
 import { paginateItems, renderPagination, DEFAULT_ITEMS_PER_PAGE } from "./pagination.js";
 
-/**
- * Estado local del área de productos
- */
 const state = {
     allProducts: [],
+    selectedCategory: "all",
+    searchTerm: "",
+    sortOption: "default",
     currentPage: 1,
     itemsPerPage: DEFAULT_ITEMS_PER_PAGE
 };
 
-/**
- * Renderiza el grid de productos y la paginación según el estado actual.
- */
+function getFilteredAndSortedProducts() {
+    let list = [...state.allProducts];
+
+    if (state.selectedCategory && state.selectedCategory !== "all") {
+        list = list.filter((p) => p.category === state.selectedCategory);
+    }
+
+    if (state.searchTerm) {
+        const term = state.searchTerm.toLowerCase();
+        list = list.filter((p) =>
+            (p.title || "").toLowerCase().includes(term) ||
+            (p.description || "").toLowerCase().includes(term)
+        );
+    }
+
+    switch (state.sortOption) {
+        case "price-asc":
+            list.sort((a, b) => a.price - b.price);
+            break;
+        case "price-desc":
+            list.sort((a, b) => b.price - a.price);
+            break;
+        case "name-asc":
+            list.sort((a, b) => (a.title || "").localeCompare(b.title || "", "es"));
+            break;
+    }
+
+    return list;
+}
+
 function renderCatalog() {
     const gridContainer = document.getElementById("products-grid");
     const paginationContainer = document.getElementById("pagination");
@@ -25,11 +53,12 @@ function renderCatalog() {
 
     if (!gridContainer) return;
 
-    // 1. Verificar si hay productos
-    if (state.allProducts.length === 0) {
+    const filtered = getFilteredAndSortedProducts();
+
+    if (filtered.length === 0) {
         gridContainer.innerHTML = `
             <div class="products-empty text-center py-5">
-                <p class="status-message">No hay productos disponibles en este momento.</p>
+                <p class="status-message">No hay productos disponibles con los filtros seleccionados.</p>
             </div>
         `;
         if (paginationContainer) paginationContainer.style.display = "none";
@@ -37,24 +66,19 @@ function renderCatalog() {
         return;
     }
 
-    // 2. Calcular paginación
-    const { paginatedItems, totalPages, totalItems, startIndex, endIndex } = paginateItems(
-        state.allProducts,
+    const { paginatedItems, totalItems, startIndex, endIndex } = paginateItems(
+        filtered,
         state.currentPage,
         state.itemsPerPage
     );
 
-    // 3. Renderizar las tarjetas con DocumentFragment para óptimo rendimiento
     const fragment = document.createDocumentFragment();
     paginatedItems.forEach((product) => {
-        const card = createProductCard(product);
-        fragment.appendChild(card);
+        fragment.appendChild(createProductCard(product));
     });
 
-    gridContainer.innerHTML = "";
-    gridContainer.appendChild(fragment);
+    gridContainer.replaceChildren(fragment);
 
-    // 4. Renderizar controles de paginación
     if (paginationContainer) {
         renderPagination(paginationContainer, {
             totalItems,
@@ -64,42 +88,75 @@ function renderCatalog() {
                 state.currentPage = newPage;
                 renderCatalog();
 
-                // Desplazamiento suave al inicio del grid de productos
                 const scrollTarget = document.querySelector(".catalog-layout") || gridContainer;
                 scrollTarget.scrollIntoView({ behavior: "smooth", block: "start" });
             }
         });
     }
 
-    // 5. Actualizar el indicador de conteo
     if (countElement) {
-        const showingFrom = startIndex + 1;
-        const showingTo = endIndex;
-        countElement.textContent = `Mostrando ${showingFrom}-${showingTo} de ${totalItems} productos`;
+        countElement.textContent = `Mostrando ${startIndex + 1}-${endIndex} de ${totalItems} productos`;
     }
 }
 
-/**
- * Inicializa el área de productos del catálogo.
- * Debe ser invocado cuando el DOM esté listo.
- */
+async function loadCatalogFromApi() {
+    const gridContainer = document.getElementById("products-grid");
+    const paginationContainer = document.getElementById("pagination");
+    const countElement = document.getElementById("product-count");
+
+    if (!gridContainer) return;
+
+    gridContainer.innerHTML = `
+        <div class="products-loading text-center py-5">
+            <p class="status-message">Cargando catálogo...</p>
+        </div>
+    `;
+    if (paginationContainer) paginationContainer.style.display = "none";
+    if (countElement) countElement.textContent = "Cargando productos...";
+
+    try {
+        const { products } = await fetchProducts({ size: 100 });
+        state.allProducts = products;
+        state.currentPage = 1;
+        setProductsCache(products);
+
+        document.dispatchEvent(new CustomEvent("catalog:products-loaded", {
+            bubbles: true,
+            detail: { products }
+        }));
+
+        renderCatalog();
+    } catch (error) {
+        console.error("[TMV Catalog] Error al cargar productos:", error);
+        gridContainer.innerHTML = `
+            <div class="products-empty text-center py-5">
+                <p class="status-message">${error.message || "No se pudo cargar el catálogo."}</p>
+                <button type="button" id="retry-catalog-btn" class="btn-tmv mt-3">Reintentar</button>
+            </div>
+        `;
+        if (countElement) countElement.textContent = "Error al cargar productos";
+        document.getElementById("retry-catalog-btn")?.addEventListener("click", loadCatalogFromApi);
+    }
+}
+
 export function initProductsArea() {
     const gridContainer = document.getElementById("products-grid");
     if (!gridContainer) return;
 
-    // Cargar productos del inventario y localStorage
-    state.allProducts = getProducts();
-    state.currentPage = 1;
-
-    // Render inicial
-    renderCatalog();
-
-    // Escuchar eventos globales si en el futuro se agregan filtros o búsquedas
-    document.addEventListener("catalog:products-updated", (event) => {
-        if (event.detail && Array.isArray(event.detail.products)) {
-            state.allProducts = event.detail.products;
-            state.currentPage = 1;
-            renderCatalog();
+    document.addEventListener("catalog:filters-changed", (event) => {
+        const detail = event.detail || {};
+        if (detail.selectedCategory !== undefined) {
+            state.selectedCategory = detail.selectedCategory;
         }
+        if (detail.searchTerm !== undefined) {
+            state.searchTerm = detail.searchTerm;
+        }
+        if (detail.sortOption !== undefined) {
+            state.sortOption = detail.sortOption;
+        }
+        state.currentPage = 1;
+        renderCatalog();
     });
+
+    loadCatalogFromApi();
 }
