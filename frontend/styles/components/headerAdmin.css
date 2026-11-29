@@ -52,6 +52,20 @@
     flex-shrink: 0;
 }
 
+.tmv-admin-user-name {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tmv-admin-user-name:empty {
+    display: none;
+}
+
 .tmv-header-admin .tmv-auth-btn {
     padding: 0.35rem 0.85rem;
     font-size: 0.82rem;
@@ -218,6 +232,10 @@
         width: auto !important;
         padding: 0 !important;
         border: none !important;
+    }
+
+    .tmv-admin-user-name {
+        display: none;
     }
 
     .tmv-header-admin .tmv-auth-btn {

@@ -227,6 +227,54 @@
     display: block;
 }
 
+.tmv-auth-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.tmv-user-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    background-color: rgba(159, 202, 255, 0.35);
+    border-radius: 999px;
+    max-width: 170px;
+}
+
+.tmv-user-pill-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tmv-admin-panel-btn {
+    background-color: var(--color-primary);
+    color: #ffffff;
+}
+
+.tmv-admin-panel-btn:hover {
+    background-color: var(--color-secondary);
+    border-color: var(--color-secondary);
+    color: #ffffff;
+}
+
+.tmv-logout-btn {
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.tmv-logout-btn:hover {
+    background-color: #c92a2a;
+    border-color: #c92a2a;
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(201, 42, 42, 0.22);
+}
+
 /* ==================== BOTÓN TOGGLE MÓVIL ==================== */
 .tmv-nav-toggle {
     display: none;
@@ -316,12 +364,18 @@
         border-left: none;
         padding-left: 0;
         border-top: 1px solid rgba(0, 50, 89, 0.12);
+        flex-wrap: wrap;
+    }
+
+    .tmv-auth-group {
+        flex: 1;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        margin-left: 0.75rem;
     }
 
     .tmv-auth-btn {
-        flex: 1;
         justify-content: center;
-        margin-left: 1rem;
     }
 }
 

@@ -37,27 +37,35 @@
 
                     <div class="auth-input-group">
                         <input type="text" id="signup-fullname" name="fullName" placeholder=" " autocomplete="name"
-                            required>
+                            maxlength="50" required>
                         <label for="signup-fullname">Nombre completo</label>
                         <small class="field-error" id="error-fullname"></small>
                     </div>
 
                     <div class="auth-input-group">
-                        <input type="tel" id="signup-phone" name="phone" placeholder=" " autocomplete="tel" required>
+                        <input type="tel" id="signup-phone" name="phone" placeholder=" " autocomplete="tel"
+                            maxlength="20" required>
                         <label for="signup-phone">Número de teléfono</label>
                         <small class="field-error" id="error-phone"></small>
                     </div>
 
                     <div class="auth-input-group">
                         <input type="email" id="signup-email" name="email" placeholder=" " autocomplete="username"
-                            required>
-                        <label for="signup-email">Email (nombre de usuario)</label>
+                            maxlength="100" required>
+                        <label for="signup-email">Email (correo electrónico)</label>
                         <small class="field-error" id="error-email"></small>
                     </div>
 
                     <div class="auth-input-group">
+                        <input type="text" id="signup-address" name="address" placeholder=" "
+                            autocomplete="street-address" maxlength="255" required>
+                        <label for="signup-address">Dirección de entrega</label>
+                        <small class="field-error" id="error-address"></small>
+                    </div>
+
+                    <div class="auth-input-group">
                         <input type="password" id="signup-password" name="password" placeholder=" "
-                            autocomplete="new-password" required>
+                            autocomplete="new-password" maxlength="255" required>
                         <label for="signup-password">Contraseña</label>
                         <small class="field-error" id="error-password"></small>
                     </div>
