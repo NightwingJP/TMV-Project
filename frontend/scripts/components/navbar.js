@@ -164,6 +164,22 @@ export function initNavbar() {
         window.__tmvAuthNavbarStorageBound = true;
     }
 
+    const cartBtn = document.getElementById("tmvCartBtn");
+    if (cartBtn) {
+        cartBtn.addEventListener("click", (event) => {
+            if (!obtenerToken()) {
+                event.preventDefault();
+                const destinoCarrito = new URL(`${pathToPages}carrito.html`, window.location.href).href;
+                try {
+                    sessionStorage.setItem("tmvRedirectAfterLogin", destinoCarrito);
+                } catch {
+                    // Ignorar si sessionStorage no está disponible
+                }
+                window.location.href = `${pathToPages}login.html`;
+            }
+        });
+    }
+
     // Sincronizar contador del carrito al cargar la página y al recibir cambios
     updateNavbarCartBadge();
 

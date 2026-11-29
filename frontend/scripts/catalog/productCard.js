@@ -1,5 +1,6 @@
 import { formatPrice } from "./productsData.js";
 import { addToCart, getProductQuantity } from "../pages/carrito.js";
+import { obtenerToken } from "../auth/sessionStorage.js";
 
 // Crea la tarjeta de producto para el catálogo o favoritos
 export function createProductCard(product, options = {}) {
@@ -90,6 +91,15 @@ export function createProductCard(product, options = {}) {
 
   addBtn.addEventListener("click", (event) => {
     event.stopPropagation();
+    if (!obtenerToken()) {
+      try {
+        sessionStorage.setItem("tmvRedirectAfterLogin", window.location.href);
+      } catch {
+        // Ignorar si sessionStorage no está disponible
+      }
+      window.location.href = "login.html";
+      return;
+    }
     addToCart(product);
     syncCardCartState();
   });
