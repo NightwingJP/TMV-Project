@@ -6,11 +6,7 @@
    1. HERO - SECCIÓN DE BIENVENIDA
    ========================================================================== */
 .catalog-hero {
-    background-color: var(--color-bg-light);
-    border-radius: 0.5rem;
-    padding: 3.5rem 1.5rem;
     text-align: center;
-    margin-bottom: 3.5rem;
 }
 
 .catalog-hero-content {
@@ -20,8 +16,6 @@
 
 .hero-badge {
     display: inline-block;
-    background-color: var(--color-secondary);
-    color: #ffffff;
     padding: 0.4rem 1.2rem;
     border-radius: 50px;
     font-size: 0.9rem;
@@ -34,7 +28,7 @@
 .catalog-hero-title {
     font-family: var(--font-titles);
     color: var(--color-primary);
-    font-size: 3.2rem;
+    font-size: clamp(2rem, 5vw, 3.2rem);
     margin-bottom: 1rem;
 }
 
@@ -63,7 +57,7 @@
 
 .catalog-heading {
     flex: 1;
-    min-width: 250px;
+    min-width: min(100%, 250px);
 }
 
 .catalog-eyebrow {
@@ -95,7 +89,7 @@
     justify-content: flex-end;
     gap: 1.5rem; /* Mantiene la separación visual de ~5-8mm entre input y select */
     flex: 1;
-    min-width: 300px;
+    min-width: min(100%, 300px);
 }
 
 .search-box {
@@ -259,35 +253,12 @@
 }
 
 /* Botón Limpiar Filtros */
-.btn-clear-filters {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    width: 100%;
-    min-height: 36px;
-    padding: 0.45rem 1rem;
-    background-color: transparent;
-    color: var(--color-secondary);
-    border: 1.5px solid var(--color-highlight);
-    border-radius: 50px;
-    font-family: var(--font-body);
-    font-size: 0.9rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
-
-.btn-clear-filters:hover {
-    background-color: var(--color-bg-soft);
-    border-color: var(--color-accent);
-    color: var(--color-primary);
-}
-
 /* Foco accesible unificado con paleta oficial TMV (DRY) */
-.btn-clear-filters:focus-visible,
-.category-filter input[type="radio"]:focus-visible,
-.pagination-btn:focus-visible {
+.btn-clear-filters {
+    width: 100%;
+}
+
+.category-filter input[type="radio"]:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
 }
@@ -384,6 +355,8 @@
 
 .pagination-list {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
     gap: 0.5rem;
     list-style: none;
@@ -392,43 +365,14 @@
 }
 
 .pagination-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 40px;
-    height: 40px;
-    padding: 0 0.85rem;
-    border-radius: 8px;
-    border: 1.5px solid rgba(0, 50, 89, 0.15);
-    background-color: #ffffff;
-    color: var(--color-primary);
-    font-family: var(--font-body);
-    font-size: 0.95rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s ease;
+    min-width: 44px;
+    padding-inline: 0.75rem;
 }
 
-.pagination-btn:hover:not(.disabled):not(.active) {
-    background-color: var(--color-bg-soft);
-    border-color: var(--color-highlight);
-    color: var(--color-primary);
-    transform: translateY(-1px);
-}
-
-.pagination-btn.active {
-    background-color: var(--color-secondary);
-    border-color: var(--color-secondary);
-    color: #ffffff;
-    box-shadow: 0 4px 10px rgba(0, 73, 126, 0.25);
+.pagination-btn[aria-current="page"] {
+    --button-bg: var(--color-secondary);
+    --button-color: #fff;
     cursor: default;
-}
-
-.pagination-btn.disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-    background-color: rgba(159, 202, 255, 0.15);
-    border-color: rgba(0, 50, 89, 0.1);
 }
 
 /* ==========================================================================
@@ -438,6 +382,7 @@
     width: 100%;
     margin-top: 4rem;
     padding-top: 2.5rem;
+    padding-bottom: clamp(2.25rem, 5vw, 4rem);
     border-top: 2px solid var(--color-bg-soft);
     scroll-margin-top: 2rem;
 }
@@ -451,10 +396,6 @@
     color: var(--color-primary);
     font-size: 2.2rem;
     margin-bottom: 0.5rem;
-}
-
-.favorite-heart {
-    color: #e63946;
 }
 
 .favorites-count {
@@ -474,38 +415,54 @@
 
 /* Mensaje cuando no hay favoritos */
 .favorites-empty {
-    grid-column: 1 / -1;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 150px;
-    padding: 2rem;
-    background-color: var(--color-bg-light);
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+    background-color: #f0f6ff;
+    border: 1px solid var(--color-bg-soft);
     border-radius: 12px;
     text-align: center;
+    color: var(--color-primary);
 }
 
-/* Botón eliminar favoritos */
+.favorites-empty:not([hidden]) {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+}
+
+.favorites-empty svg {
+    color: var(--color-secondary);
+}
+
+/* Acciones de las tarjetas guardadas */
 .btn-remove-favorite {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.65rem 1rem;
-    background-color: #fff0f0;
-    color: #c62828;
-    border: 1px solid #e8aaaa;
-    border-radius: 50px;
-    font-family: var(--font-body);
-    font-size: 0.85rem;
-    font-weight: 700;
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-secondary);
     cursor: pointer;
-    transition: all 0.2s ease;
 }
 
 .btn-remove-favorite:hover {
-    background-color: #c62828;
-    color: #ffffff;
-    border-color: #c62828;
+    color: var(--color-primary);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .btn-remove-favorite svg {
+        transition: transform 0.18s ease-out;
+    }
+
+    .btn-remove-favorite:hover svg {
+        transform: scale(1.18);
+    }
+}
+
+.btn-remove-favorite:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
 }
 
 /* Adaptación para tablets */

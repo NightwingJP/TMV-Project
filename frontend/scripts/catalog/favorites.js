@@ -16,25 +16,17 @@ function saveFavorites(favorites) {
 function renderFavorites() {
   const favoritesGrid = document.getElementById("favorites-grid");
   const favoritesCount = document.getElementById("favorites-count");
+  const favoritesEmpty = document.getElementById("favorites-empty");
 
   if (!favoritesGrid || !favoritesCount) return;
 
   const favorites = getFavorites();
 
-  favoritesGrid.innerHTML = "";
+  favoritesGrid.replaceChildren();
 
   favoritesCount.textContent = `${favorites.length} ${favorites.length === 1 ? "producto guardado" : "productos guardados"}`;
 
-  if (favorites.length === 0) {
-    favoritesGrid.innerHTML = `
-            <div class="favorites-empty">
-                <p class="status-message">
-                    Todavía no has agregado favoritos.
-                </p>
-            </div>
-        `;
-    return;
-  }
+  if (favoritesEmpty) favoritesEmpty.hidden = favorites.length > 0;
 
   favorites.forEach((product) => {
     const card = createProductCard(product, { isFavorite: true });

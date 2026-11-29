@@ -181,76 +181,96 @@ async function manejarEnvio(evento) {
 
 // ---------- Eliminar ----------
 
-async function manejarEliminar(producto) {
+async function manejarEliminar(producto, boton) {
     const confirmado = window.confirm(
-        `¿Deseas eliminar el producto "${producto.title}"? Dejará de mostrarse en el catálogo público.`
+        `¿Deseas retirar "${producto.title}" del catálogo público?`
     );
     if (!confirmado) return;
+
+    boton.disabled = true;
 
     try {
         await deleteProduct(producto.id);
         if (editingProductId === producto.id) salirModoEdicion();
-        mostrarMensaje(`El producto "${producto.title}" fue eliminado del catálogo.`, "aviso");
+        mostrarMensaje(`El producto "${producto.title}" fue retirado del catálogo.`, "aviso");
     } catch (err) {
         console.error("[TMV Admin] Error al eliminar producto:", err);
         mostrarMensaje(mensajeDeError(err), "error");
         manejarErrorSesion(err);
+    } finally {
+        await renderizarProductosAdmin().finally(() => { boton.disabled = false; });
     }
-    await renderizarProductosAdmin();
 }
 
 // ---------- Render ----------
 
 function crearTarjeta(producto) {
     const tarjeta = document.createElement("article");
-    tarjeta.className = "producto-catalogo";
+    tarjeta.className = "product-card producto-catalogo";
     tarjeta.dataset.productId = String(producto.id);
 
+    const marcoImagen = document.createElement("div");
+    marcoImagen.className = "product-img-wrapper";
+
     const imagen = document.createElement("img");
+    imagen.className = "product-card-img";
     imagen.src = producto.image;
     imagen.alt = producto.title;
+    imagen.loading = "lazy";
     imagen.onerror = function () {
         this.onerror = null;
         this.src = PLACEHOLDER_IMAGE;
     };
+    marcoImagen.appendChild(imagen);
 
     const categoriaTag = document.createElement("span");
     categoriaTag.className = "producto-categoria-tag";
     categoriaTag.textContent = producto.category;
 
     const titulo = document.createElement("h3");
+    titulo.className = "product-card-title";
     titulo.textContent = producto.title;
 
     const descripcion = document.createElement("p");
+    descripcion.className = "product-card-desc";
     descripcion.textContent = producto.description;
 
     const precio = document.createElement("p");
-    precio.className = "precio-producto";
+    precio.className = "product-card-price";
     precio.textContent = formatearPrecio(producto.price);
 
     const stock = document.createElement("p");
-    stock.className = "stock-producto" + (producto.stock === 0 ? " sin-stock" : "");
+    stock.className = "stock-producto";
     stock.textContent = producto.stock === 0 ? "Sin stock" : `Stock disponible: ${producto.stock}`;
+
+    const datosProducto = document.createElement("div");
+    datosProducto.className = "datos-producto";
+    datosProducto.append(categoriaTag, stock);
 
     const btnModificar = document.createElement("button");
     btnModificar.type = "button";
-    btnModificar.className = "btn-modificar-producto";
+    btnModificar.className = "btn-tmv-outline";
     btnModificar.textContent = "Modificar";
     btnModificar.addEventListener("click", () => entrarModoEdicion(producto));
 
     const btnEliminar = document.createElement("button");
     btnEliminar.type = "button";
-    btnEliminar.className = "btn-eliminar-producto";
+    btnEliminar.className = "btn-tmv-quiet btn-eliminar-producto";
+    btnEliminar.setAttribute("aria-label", `Retirar ${producto.title} del catálogo`);
     btnEliminar.innerHTML = `
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="3 6 5 6 21 6"></polyline>
             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
         </svg>
-        <span>Eliminar del catálogo</span>
+        <span>Retirar</span>
     `;
-    btnEliminar.addEventListener("click", () => manejarEliminar(producto));
+    btnEliminar.addEventListener("click", () => manejarEliminar(producto, btnEliminar));
 
-    tarjeta.append(imagen, categoriaTag, titulo, descripcion, precio, stock, btnModificar, btnEliminar);
+    const acciones = document.createElement("div");
+    acciones.className = "product-card-actions acciones-producto";
+    acciones.append(btnModificar, btnEliminar);
+
+    tarjeta.append(marcoImagen, titulo, descripcion, precio, datosProducto, acciones);
     return tarjeta;
 }
 

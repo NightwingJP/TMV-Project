@@ -160,8 +160,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     color: var(--color-primary);
     text-decoration: none;
     border-radius: 8px;
@@ -201,26 +201,10 @@
 }
 
 .tmv-auth-btn {
-    display: inline-flex;
-    align-items: center;
     gap: 0.45rem;
-    border: 1px solid var(--color-primary);
-    padding: 0.45rem 1rem;
+    padding: 0.45rem 0.85rem;
     font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--color-primary);
-    text-decoration: none;
-    background-color: transparent;
-    border-radius: 6px;
-    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
     white-space: nowrap;
-}
-
-.tmv-auth-btn:hover {
-    background-color: var(--color-primary);
-    color: #ffffff;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 10px rgba(0, 50, 89, 0.2);
 }
 
 .tmv-auth-icon {
@@ -252,41 +236,23 @@
     white-space: nowrap;
 }
 
-.tmv-admin-panel-btn {
-    background-color: var(--color-primary);
-    color: #ffffff;
-}
-
-.tmv-admin-panel-btn:hover {
-    background-color: var(--color-secondary);
-    border-color: var(--color-secondary);
-    color: #ffffff;
-}
-
-.tmv-logout-btn {
-    cursor: pointer;
-    font-family: inherit;
-}
-
-.tmv-logout-btn:hover {
-    background-color: #c92a2a;
-    border-color: #c92a2a;
-    color: #ffffff;
-    box-shadow: 0 4px 10px rgba(201, 42, 42, 0.22);
-}
-
 /* ==================== BOTÓN TOGGLE MÓVIL ==================== */
 .tmv-nav-toggle {
     display: none;
     flex-direction: column;
     justify-content: space-around;
-    width: 32px;
-    height: 32px;
-    padding: 4px;
+    width: 44px;
+    height: 44px;
+    padding: 8px;
     background: transparent;
     border: 1px solid var(--color-primary);
     border-radius: 4px;
     cursor: pointer;
+}
+
+.tmv-nav-toggle:hover,
+.tmv-nav-toggle[aria-expanded="true"] {
+    background-color: var(--color-bg-soft);
 }
 
 .tmv-hamburger-line {

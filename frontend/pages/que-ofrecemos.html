@@ -6,10 +6,10 @@
     <meta name="description" content="¿Qué ofrecemos? - Conoce los servicios, el catálogo y las soluciones comerciales que brinda TMV para tu negocio.">
     <title>¿Qué ofrecemos? - TMV</title>
 
-    <!-- Google Fonts: Patrick Hand & Comic Neue -->
+    <!-- Google Fonts: Bree Serif & Comic Neue -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:ital,wght@0,400;0,700;1,400&family=Patrick+Hand&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Comic+Neue:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 
     <!-- Estilos Personalizados en Vanilla CSS -->
     <link rel="stylesheet" href="../styles/main.css">
@@ -24,26 +24,24 @@
     <div id="header-container"></div>
 
     <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
-    <main class="main-content py-5">
-        <div class="container">
-            
-            <!-- Hero Section Comercial (Rediseñado) -->
-            <header class="offer-hero mb-5">
-                <div class="row align-items-center">
-                    <div class="col offer-hero-text">
+    <main class="main-content">
+        <header class="offer-hero inner-page-hero">
+            <div class="container">
+                <div class="offer-hero-layout">
+                    <div class="offer-hero-text">
                         <span class="hero-tag">Soluciones TMV</span>
                         <h1 class="display-title">TMV - Tu Mayorista Virtual</h1>
                         <p class="lead">
                             En Tu Mayorista Virtual (TMV) no solo te entregamos productos de aseo; somos una plataforma integral diseñada para la reposición ágil y segura de todo tipo de suministros para tu minimercado o negocio.
                         </p>
                     </div>
-                    <div class="col offer-hero-image-wrapper">
-                        <div class="hero-image-backdrop"></div>
-                        <img src="../assets/images/products/perfil-tmv2.jpg" alt="Camión logístico de TMV" class="hero-image">
-                    </div>
+                    <img src="../assets/images/products/perfil-tmv2.jpg" alt="Camión logístico de TMV"
+                        class="hero-image" width="768" height="924">
                 </div>
-            </header>
+            </div>
+        </header>
 
+        <div class="container">
             <!-- Propuesta de Valor (Beneficios del Registro) -->
             <section class="offer-benefits mb-5">
                 <div class="text-center mb-5">
@@ -53,19 +51,37 @@
 
                 <div class="row">
                     <article class="col offer-card">
-                        <div class="card-icon">📊</div>
+                        <div class="card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                                <path d="M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+                                <rect x="8" y="2" width="8" height="5" rx="1"></rect>
+                                <path d="m8 14 3 3 5-6"></path>
+                            </svg>
+                        </div>
                         <h3>Gestión y Seguimiento</h3>
                         <p>Al crear tu usuario y contraseña, obtienes acceso inmediato a tu historial de compras, facturas y seguimiento en tiempo real del estado de tus pedidos.</p>
                     </article>
 
                     <article class="col offer-card">
-                        <div class="card-icon">💎</div>
+                        <div class="card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                                <path d="M3 3h8l10 10a2 2 0 0 1 0 3l-5 5a2 2 0 0 1-3 0L3 11z"></path>
+                                <circle cx="7.5" cy="7.5" r="1"></circle>
+                            </svg>
+                        </div>
                         <h3>Tarifas Preferenciales</h3>
                         <p>Los clientes registrados acceden a nuestro sistema de precios mayoristas, promociones exclusivas y atención prioritaria por parte de nuestro equipo.</p>
                     </article>
 
                     <article class="col offer-card">
-                        <div class="card-icon">📦</div>
+                        <div class="card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                            </svg>
+                        </div>
                         <h3>Catálogo Categorizado</h3>
                         <p>Explora nuestro catálogo digital optimizado. Encuentra rápidamente productos de aseo, ferretería o abarrotes organizados para la reposición inmediata de tu comercio.</p>
                     </article>
@@ -73,8 +89,8 @@
 
                 <!-- CTAs Estratégicos (Call to Action) -->
                 <div class="offer-actions text-center mt-5">
-                    <a href="productos.html" class="btn-tmv btn-explore">Explorar Catálogo</a>
-                    <a href="login.html" class="btn-tmv btn-login">Iniciar Sesión / Registro</a>
+                    <a href="productos.html" class="btn-tmv">Explorar Catálogo</a>
+                    <a href="login.html" class="btn-tmv-outline">Iniciar Sesión / Registro</a>
                 </div>
             </section>
 
@@ -83,7 +99,7 @@
                 <h2>¿Tienes dudas con tu registro o pedidos?</h2>
                 <p>Nuestro equipo de atención al cliente está listo para ayudarte en todo momento.</p>
                 <div class="mt-4">
-                    <a href="contactanos.html" class="btn-tmv btn-support">
+                    <a href="contactanos.html" class="btn-tmv">
                         Centro de Ayuda
                     </a>
                 </div>

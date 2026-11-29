@@ -7,11 +7,11 @@
     <meta name="description" content="Panel de Administración - Gestión de productos y catálogo en TMV.">
     <title>Panel de Administración - TMV</title>
 
-    <!-- Tipografías Oficiales: Patrick Hand & Comic Neue -->
+    <!-- Tipografías Oficiales: Bree Serif & Comic Neue -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Comic+Neue:ital,wght@0,400;0,700;1,400&family=Patrick+Hand&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Comic+Neue:ital,wght@0,400;0,700;1,400&display=swap"
         rel="stylesheet">
 
     <!-- Estilos de la Aplicación -->
@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="../styles/components/header.css">
     <link rel="stylesheet" href="../styles/components/headerAdmin.css">
     <link rel="stylesheet" href="../styles/components/footer.css">
+    <link rel="stylesheet" href="../styles/components/productCard.css">
     <link rel="stylesheet" href="../styles/pages/homePageAdmin.css">
 </head>
 
@@ -29,90 +30,96 @@
     <div id="header-container" data-component="headerAdmin.html"></div>
 
     <!-- Contenido Principal -->
-    <main class="container admin-container">
-
-        <!-- ==================== TARJETA PARA AGREGAR PRODUCTOS POR EL ADMIN ==================== -->
-        <!-- Encabezado / Inicio -->
-        <header id="dashboard" class="page-header">
-            <h1>Panel de Administración</h1>
-            <p>Administra los productos de tu catálogo.</p>
+    <main>
+        <header id="dashboard" class="inner-page-hero admin-hero">
+            <div class="container">
+                <h1>Panel de Administración</h1>
+                <p>Agrega productos y actualiza sus precios o existencias. Los cambios se reflejan en el catálogo público de TMV.</p>
+            </div>
         </header>
 
-        <!-- Tarjeta para Agregar Producto -->
-        <section id="agregar-producto" class="admin-product-card">
-            <div class="card-header">
-                <h2 id="tituloFormulario">Agregar nuevo producto</h2>
-                <p id="subtituloFormulario">Completa la información e indica la URL o ruta de la imagen para agregar un producto al catálogo.</p>
-            </div>
-
-            <form id="formAgregarProducto" novalidate>
-                <input type="hidden" id="editProductId" value="">
-                <!-- Imagen del Producto -->
-                <div class="imagen-producto">
-                    <img id="vistaPrevia" src="https://placehold.co/300x240?text=Producto"
-                        alt="Vista previa del producto">
-                    <label for="imagenUrlProducto" class="btn-imagen-label">URL o ruta de la imagen</label>
-                    <input type="text" id="imagenUrlProducto" maxlength="255"
-                        placeholder="../assets/images/products/clorox.jpeg">
+        <div class="container admin-container">
+            <!-- Tarjeta para Agregar Producto -->
+            <section id="agregar-producto" class="admin-product-card">
+                <div class="card-header">
+                    <h2 id="tituloFormulario">Agregar nuevo producto</h2>
+                    <p id="subtituloFormulario">Completa la información e indica la URL o ruta de la imagen para agregar un producto al catálogo.</p>
                 </div>
 
-                <!-- Campos de Información -->
-                <div class="campos-datos">
-                    <div class="campo-producto">
-                        <label for="tituloProducto">Título del producto</label>
-                        <input type="text" id="tituloProducto" placeholder="Ej. Limpiador Multiusos Concentrado" maxlength="120" required>
+                <form id="formAgregarProducto" novalidate>
+                    <input type="hidden" id="editProductId" value="">
+                    <!-- Imagen del Producto -->
+                    <div class="imagen-producto">
+                        <div class="product-img-wrapper">
+                            <img id="vistaPrevia" src="https://placehold.co/300x240?text=TMV+Producto"
+                                alt="Vista previa del producto">
+                        </div>
+                        <div class="campo-producto">
+                            <label for="imagenUrlProducto">URL o ruta de la imagen</label>
+                            <input type="text" id="imagenUrlProducto" maxlength="255"
+                                placeholder="../assets/images/products/clorox.jpeg">
+                        </div>
                     </div>
 
-                    <div class="campo-producto">
-                        <label for="categoriaProducto">Categoría</label>
-                        <select id="categoriaProducto" required>
-                            <option value="Aseo y Limpieza">Aseo y Limpieza</option>
-                            <option value="Desinfectantes">Desinfectantes</option>
-                            <option value="Detergentes">Detergentes</option>
-                            <option value="Protección">Protección</option>
-                            <option value="Cocina">Cocina</option>
-                            <option value="General">General</option>
-                        </select>
+                    <!-- Campos de Información -->
+                    <div class="campos-datos">
+                        <div class="campo-producto">
+                            <label for="tituloProducto">Título del producto</label>
+                            <input type="text" id="tituloProducto" placeholder="Ej. Limpiador Multiusos Concentrado" maxlength="120" required>
+                        </div>
+
+                        <div class="campo-producto">
+                            <label for="categoriaProducto">Categoría</label>
+                            <select id="categoriaProducto" required>
+                                <option value="Aseo y Limpieza">Aseo y Limpieza</option>
+                                <option value="Desinfectantes">Desinfectantes</option>
+                                <option value="Detergentes">Detergentes</option>
+                                <option value="Protección">Protección</option>
+                                <option value="Cocina">Cocina</option>
+                                <option value="General">General</option>
+                            </select>
+                        </div>
+
+                        <div class="campo-producto">
+                            <label for="descripcionProducto">Descripción</label>
+                            <textarea id="descripcionProducto" placeholder="Describe las características y usos del producto"
+                                required></textarea>
+                        </div>
+
+                        <div class="campos-inventario">
+                            <div class="campo-producto">
+                                <label for="precioProducto">Precio (COP)</label>
+                                <input type="number" id="precioProducto" placeholder="Ej. 12500" min="0.01" step="0.01"
+                                    required>
+                            </div>
+                            <div class="campo-producto">
+                                <label for="stockProducto">Stock disponible</label>
+                                <input type="number" id="stockProducto" placeholder="Ej. 25" min="0" step="1" value="0" required>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="campo-producto">
-                        <label for="descripcionProducto">Descripción</label>
-                        <textarea id="descripcionProducto" placeholder="Describe las características y usos del producto"
-                            required></textarea>
+                    <div class="acciones-formulario">
+                        <button type="submit" id="btnGuardarProducto" class="btn-tmv">
+                            + Agregar al catálogo
+                        </button>
+                        <button type="button" id="btnCancelarEdicion" class="btn-tmv-outline" hidden>
+                            Cancelar edición
+                        </button>
                     </div>
 
-                    <div class="campo-producto">
-                        <label for="precioProducto">Precio (COP)</label>
-                        <input type="number" id="precioProducto" placeholder="Ej. 12500" min="0.01" step="0.01"
-                            required>
-                    </div>
+                    <p id="mensajeProducto" role="status"></p>
+                </form>
+            </section>
 
-                    <div class="campo-producto">
-                        <label for="stockProducto">Stock disponible</label>
-                        <input type="number" id="stockProducto" placeholder="Ej. 25" min="0" step="1" value="0" required>
-                    </div>
-                </div>
+            <!-- Catálogo de Productos Agregados -->
+            <section id="mis-productos" class="catalogo-admin">
+                <h2>Catálogo de productos</h2>
+                <p class="admin-section-subtitle">Estos productos provienen de la base de datos y son los mismos que ve el cliente en la tienda pública. Al eliminar uno, se retira del catálogo.</p>
+                <div id="listaProductos" class="lista-productos" aria-live="polite"></div>
+            </section>
 
-                <div class="acciones-formulario">
-                    <button type="submit" id="btnGuardarProducto" class="btn-agregar-catalogo">
-                        + Agregar al catálogo
-                    </button>
-                    <button type="button" id="btnCancelarEdicion" class="btn-cancelar-edicion" hidden>
-                        Cancelar edición
-                    </button>
-                </div>
-
-                <p id="mensajeProducto" role="status"></p>
-            </form>
-        </section>
-
-        <!-- Catálogo de Productos Agregados -->
-        <section id="mis-productos" class="catalogo-admin">
-            <h2>Catálogo de productos</h2>
-            <p class="admin-section-subtitle">Estos productos provienen de la base de datos y son los mismos que ve el cliente en la tienda pública. Al eliminar uno, se retira del catálogo.</p>
-            <div id="listaProductos" class="lista-productos" aria-live="polite"></div>
-        </section>
-
+        </div>
     </main>
 
     <!-- Footer -->

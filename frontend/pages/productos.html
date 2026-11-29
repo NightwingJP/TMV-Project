@@ -8,11 +8,11 @@
         content="Catálogo de productos de TMV - Explora nuestra amplia variedad de productos de limpieza, aseo y suministros con los mejores precios.">
     <title>Catálogo de Productos - TMV</title>
 
-    <!-- Google Fonts: Patrick Hand & Comic Neue -->
+    <!-- Google Fonts: Bree Serif & Comic Neue -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Comic+Neue:ital,wght@0,400;0,700;1,400&family=Patrick+Hand&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Comic+Neue:ital,wght@0,400;0,700;1,400&display=swap"
         rel="stylesheet">
 
     <!-- Estilos Personalizados en Vanilla CSS -->
@@ -31,7 +31,7 @@
     <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
     <main class="catalog-main">
         <!-- Hero Section -->
-        <section class="catalog-hero">
+        <section class="catalog-hero inner-page-hero">
             <div class="container">
                 <div class="catalog-hero-content">
                     <span class="hero-badge">Tu Mayorista Virtual</span>
@@ -52,7 +52,7 @@
             <div class="catalog-header">
                 <div class="catalog-heading">
                     <span class="catalog-eyebrow">COLECCIÓN TMV</span>
-                    <h2 class="catalog-title">Nuestros productos</h2>
+                    <h2 id="catalog-title" class="catalog-title">Nuestros productos</h2>
                     <p class="catalog-count" id="product-count">Cargando productos...</p>
                 </div>
 
@@ -100,7 +100,7 @@
                             <p class="status-message">Cargando categorías...</p>
                         </div>
 
-                        <button type="button" id="clear-filters" class="btn-clear-filters">
+                        <button type="button" id="clear-filters" class="btn-tmv-quiet btn-clear-filters">
                             <span aria-hidden="true">×</span>
                             Limpiar filtros
                         </button>
@@ -128,19 +128,20 @@
             <!-- Favorites Section -->
             <section class="favorites-section" aria-labelledby="favorites-title">
                 <div class="favorites-header">
-                    <div>
-                        <span class="catalog-eyebrow">TU SELECCIÓN PERSONAL</span>
-                        <h2 id="favorites-title" class="favorites-title">
-                            Mis favoritos <span class="favorite-heart">♥</span>
-                        </h2>
-                        <p id="favorites-count" class="favorites-count">0 productos guardados</p>
-                    </div>
+                    <h2 id="favorites-title" class="favorites-title">Mis favoritos</h2>
+                    <p id="favorites-count" class="favorites-count">0 productos guardados</p>
                 </div>
 
-                <div id="favorites-grid" class="favorites-grid" aria-live="polite">
-                    <div class="favorites-empty">
-                        <p class="status-message">Todavía no has agregado favoritos.</p>
+                <div aria-live="polite">
+                    <div id="favorites-empty" class="favorites-empty">
+                        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor"
+                            stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                        <p>Toca el corazón de un producto para guardarlo aquí.</p>
+                        <a class="btn-tmv-outline" href="#catalog-title">Explorar productos</a>
                     </div>
+                    <div id="favorites-grid" class="favorites-grid"></div>
                 </div>
             </section>
             

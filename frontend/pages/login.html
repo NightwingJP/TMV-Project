@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Comic+Neue:ital,wght@0,400;0,700;1,400&family=Patrick+Hand&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Comic+Neue:ital,wght@0,400;0,700;1,400&display=swap"
         rel="stylesheet">
 
     <link rel="stylesheet" href="../styles/main.css">
@@ -30,7 +30,7 @@
             <!-- Panel Registro -->
             <div class="form-panel sign-up-panel">
                 <form id="form-signup" class="auth-form" novalidate>
-                    <h2 class="auth-title">Crea tu Cuenta</h2>
+                    <h2 class="auth-title page-title-wave">Crea tu Cuenta</h2>
                     <p class="auth-subtitle">Ingresa tus datos para registrarte como aliado en TMV</p>
 
                     <div id="signup-feedback" class="auth-feedback" aria-live="polite"></div>
@@ -64,22 +64,36 @@
                     </div>
 
                     <div class="auth-input-group">
-                        <input type="password" id="signup-password" name="password" placeholder=" "
-                            autocomplete="new-password" maxlength="255" required>
-                        <label for="signup-password">Contraseña</label>
+                        <div class="auth-password-field">
+                            <input type="password" id="signup-password" name="password" placeholder=" "
+                                autocomplete="new-password" maxlength="255" spellcheck="false" autocapitalize="off" required>
+                            <label for="signup-password">Contraseña</label>
+                            <button type="button" class="auth-password-toggle" aria-controls="signup-password"
+                                aria-label="Mostrar contraseña" aria-pressed="false" hidden>
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                                    stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path>
+                                    <circle cx="12" cy="12" r="2.5"></circle>
+                                    <path class="auth-eye-slash" d="m3 3 18 18"></path>
+                                </svg>
+                            </button>
+                        </div>
                         <small class="field-error" id="error-password"></small>
                     </div>
 
                     <button type="submit" class="btn-tmv auth-submit-btn">Registrarse</button>
 
-                    <p class="auth-mobile-switch">¿Ya tienes cuenta? <a id="mobile-to-login">Inicia sesión</a></p>
+                    <div class="auth-mobile-switch">
+                        <p>¿Ya tienes cuenta?</p>
+                        <button type="button" class="btn-tmv-outline" id="mobile-to-login">Inicia sesión</button>
+                    </div>
                 </form>
             </div>
 
             <!-- Panel Login -->
             <div class="form-panel sign-in-panel">
                 <form id="form-signin" class="auth-form" novalidate>
-                    <h2 class="auth-title">Inicia Sesión</h2>
+                    <h2 class="auth-title page-title-wave">Inicia Sesión</h2>
                     <p class="auth-subtitle">Ingresa tus credenciales para acceder a tu cuenta</p>
 
                     <div id="signin-feedback" class="auth-feedback" aria-live="polite"></div>
@@ -92,9 +106,20 @@
                     </div>
 
                     <div class="auth-input-group">
-                        <input type="password" id="signin-password" name="password" placeholder=" "
-                            autocomplete="current-password" required>
-                        <label for="signin-password">Contraseña</label>
+                        <div class="auth-password-field">
+                            <input type="password" id="signin-password" name="password" placeholder=" "
+                                autocomplete="current-password" spellcheck="false" autocapitalize="off" required>
+                            <label for="signin-password">Contraseña</label>
+                            <button type="button" class="auth-password-toggle" aria-controls="signin-password"
+                                aria-label="Mostrar contraseña" aria-pressed="false" hidden>
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                                    stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path>
+                                    <circle cx="12" cy="12" r="2.5"></circle>
+                                    <path class="auth-eye-slash" d="m3 3 18 18"></path>
+                                </svg>
+                            </button>
+                        </div>
                         <small class="field-error" id="error-signin-password"></small>
                     </div>
 
@@ -102,7 +127,10 @@
 
                     <button type="submit" class="btn-tmv auth-submit-btn">Ingresar</button>
 
-                    <p class="auth-mobile-switch">¿No tienes cuenta? <a id="mobile-to-register">Regístrate</a></p>
+                    <div class="auth-mobile-switch">
+                        <p>¿No tienes cuenta?</p>
+                        <button type="button" class="btn-tmv-outline" id="mobile-to-register">Regístrate</button>
+                    </div>
                 </form>
             </div>
 
@@ -115,7 +143,7 @@
                             ¿Ya tienes cuenta creada? Inicia sesión con tus credenciales para continuar tus compras y
                             pedidos.
                         </p>
-                        <button type="button" class="btn-toggle-outline" id="btn-show-login">Iniciar Sesión</button>
+                        <button type="button" class="btn-tmv-outline-light" id="btn-show-login">Iniciar Sesión</button>
                     </div>
 
                     <div class="toggle-panel toggle-right">
@@ -124,7 +152,7 @@
                             ¿Aún no tienes cuenta? Regístrate hoy y accede a compras corporativas y precios
                             preferenciales.
                         </p>
-                        <button type="button" class="btn-toggle-outline" id="btn-show-register">Crear Cuenta</button>
+                        <button type="button" class="btn-tmv-outline-light" id="btn-show-register">Crear Cuenta</button>
                     </div>
                 </div>
             </div>

@@ -7,8 +7,6 @@
     color: var(--color-primary);
     font-size: 2.5rem;
     margin-bottom: 2rem;
-    border-bottom: 2px solid var(--color-highlight);
-    padding-bottom: 0.5rem;
 }
 
 .cart-layout-grid {
@@ -96,18 +94,6 @@
 
 .mt-summary {
     margin-top: 0.5rem;
-    padding: 0.85rem 1.2rem;
-    font-size: 1rem;
-    border-radius: 8px;
-    font-weight: 700;
-}
-
-#summary-checkout-btn:disabled {
-    background-color: #cbd5e1;
-    color: #64748b;
-    cursor: not-allowed;
-    border-color: #cbd5e1;
-    box-shadow: none;
 }
 
 /* ==========================================================================
@@ -219,8 +205,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     background-color: transparent;
     border: none;
     color: var(--color-primary);
@@ -242,9 +228,14 @@
     background-color: rgba(0, 50, 89, 0.1);
 }
 
+.cart-quantity-selector :is(button, input):focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -3px;
+}
+
 .quantity-input {
     width: 44px;
-    height: 36px;
+    height: 44px;
     border: none;
     border-left: 1px solid rgba(0, 50, 89, 0.12);
     border-right: 1px solid rgba(0, 50, 89, 0.12);
@@ -263,42 +254,6 @@
 .quantity-input::-webkit-inner-spin-button {
     -webkit-appearance: none;
     margin: 0;
-}
-
-/* Botón Eliminar sutil (enlace/acción secundaria) */
-.cart-remove-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    background: transparent;
-    border: none;
-    color: #94a3b8;
-    font-family: var(--font-body);
-    font-size: 0.85rem;
-    font-weight: 600;
-    padding: 0.35rem 0.6rem;
-    border-radius: 6px;
-    cursor: pointer;
-    text-decoration: none;
-    transition: color 0.2s ease, background-color 0.2s ease;
-}
-
-.cart-remove-button svg {
-    opacity: 0.7;
-    transition: opacity 0.2s ease;
-}
-
-.cart-remove-button:hover {
-    color: #ef4444;
-    background-color: #fef2f2;
-}
-
-.cart-remove-button:hover svg {
-    opacity: 1;
-}
-
-.cart-remove-button:active {
-    background-color: #fee2e2;
 }
 
 .cart-product-subtotal {

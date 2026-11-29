@@ -79,6 +79,7 @@
 }
 
 .tmv-dropdown-toggle {
+    min-height: 44px;
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
@@ -160,23 +161,8 @@
     list-style: none;
 }
 
-/* Botones de cierre de sesión en admin */
-.tmv-admin-logout-btn {
-    cursor: pointer;
-    font-family: inherit;
-    background-color: transparent;
-    border: 1px solid var(--color-primary);
-    transition: all 0.2s ease;
-}
-
-.tmv-admin-logout-btn:hover {
-    background-color: #c92a2a !important;
-    border-color: #c92a2a !important;
-    color: #ffffff !important;
-    box-shadow: 0 4px 10px rgba(201, 42, 42, 0.25) !important;
-}
-
 .tmv-dropdown-item-logout {
+    min-height: 44px;
     width: 100%;
     background: transparent;
     border: none;
@@ -185,13 +171,9 @@
     font-family: inherit;
 }
 
-.tmv-dropdown-item-logout:hover {
-    background-color: #ffe3e3 !important;
-    color: #c92a2a !important;
-}
-
-.tmv-dropdown-item-logout:hover .tmv-item-bullet {
-    color: #c92a2a !important;
+.tmv-header-admin button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
 }
 
 /* Responsividad móvil */
@@ -252,12 +234,11 @@
     }
 
     .tmv-header-admin .tmv-auth-btn {
-        width: 32px !important;
-        height: 32px !important;
+        width: 44px !important;
+        height: 44px !important;
         padding: 0 !important;
         justify-content: center !important;
-        border-radius: 50% !important;
-        flex: 0 0 32px !important;
+        flex: 0 0 44px !important;
     }
 
     .tmv-header-admin .tmv-dropdown-toggle {

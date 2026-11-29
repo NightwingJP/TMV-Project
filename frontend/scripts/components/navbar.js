@@ -63,7 +63,7 @@ export function renderNavbarAuthState(pathToRoot, pathToPages) {
         const loginLink = document.createElement("a");
         loginLink.href = `${pathToPages}login.html`;
         loginLink.setAttribute("data-path", "login.html");
-        loginLink.className = "tmv-auth-btn";
+        loginLink.className = "btn-tmv-outline tmv-auth-btn";
         loginLink.id = "tmvAuthBtn";
         loginLink.innerHTML = `${USER_ICON_SVG}<span>Iniciar Sesión</span>`;
         authGroup.appendChild(loginLink);
@@ -77,7 +77,7 @@ export function renderNavbarAuthState(pathToRoot, pathToPages) {
         const adminLink = document.createElement("a");
         adminLink.href = `${pathToPages}homePageAdmin.html`;
         adminLink.setAttribute("data-path", "homePageAdmin.html");
-        adminLink.className = "tmv-auth-btn tmv-admin-panel-btn";
+        adminLink.className = "btn-tmv tmv-auth-btn tmv-admin-panel-btn";
         adminLink.id = "tmvAdminPanelBtn";
         adminLink.title = `Sesión de administrador: ${nombreUsuario}`;
         adminLink.innerHTML = `${USER_ICON_SVG}<span>Panel Admin</span>`;
@@ -99,7 +99,7 @@ export function renderNavbarAuthState(pathToRoot, pathToPages) {
 
     const logoutBtn = document.createElement("button");
     logoutBtn.type = "button";
-    logoutBtn.className = "tmv-auth-btn tmv-logout-btn";
+    logoutBtn.className = "btn-tmv-outline tmv-auth-btn tmv-logout-btn";
     logoutBtn.id = "tmvLogoutBtn";
     logoutBtn.setAttribute("aria-label", "Cerrar sesión");
     logoutBtn.innerHTML = `${LOGOUT_ICON_SVG}<span>Cerrar Sesión</span>`;
