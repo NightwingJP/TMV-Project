@@ -98,3 +98,48 @@ export async function fetchProductsByCategory(categoria, { page = 0, size = 100 
         number: Number(data?.number ?? page)
     };
 }
+
+/**
+ * Crea un producto (POST /api/productos). Requiere JWT con rol ADMIN.
+ * @param {object} product - Producto en formato frontend { title, price, description, image, category, stock }
+ * @returns {Promise<object>}
+ */
+export async function createProduct(product) {
+    const dto = await apiFetch("/api/productos", {
+        method: "POST",
+        body: JSON.stringify(mapProductToDto(product))
+    });
+    return mapDtoToProduct(dto);
+}
+
+/**
+ * Actualiza parcialmente un producto (PATCH /api/productos/{id}). Requiere JWT con rol ADMIN.
+ * Solo se envían los campos presentes en `changes` (formato frontend).
+ * @param {number|string} id
+ * @param {object} changes
+ * @returns {Promise<object>}
+ */
+export async function updateProduct(id, changes) {
+    const body = {};
+    if (changes.title !== undefined) body.nombreProducto = changes.title;
+    if (changes.price !== undefined) body.precio = Number(changes.price);
+    if (changes.description !== undefined) body.descripcion = changes.description;
+    if (changes.image !== undefined) body.imagenProducto = changes.image;
+    if (changes.category !== undefined) body.categoria = changes.category;
+    if (changes.stock !== undefined) body.stock = Number(changes.stock);
+
+    const dto = await apiFetch(`/api/productos/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body: JSON.stringify(body)
+    });
+    return mapDtoToProduct(dto);
+}
+
+/**
+ * Retira un producto del catálogo (DELETE /api/productos/{id}). El backend marca fechaSalida.
+ * @param {number|string} id
+ * @returns {Promise<null>}
+ */
+export async function deleteProduct(id) {
+    return apiFetch(`/api/productos/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
