@@ -1,52 +1,70 @@
 // ==========================================================================
-// TMV - Guard de seguridad (authGuard.js)
-// Protege páginas exclusivas del administrador validando el rol REAL contra
-// GET /auth/me (no se confía en lo que diga localStorage).
-//
-// NOTA: Corresponde a `requerirAdmin()` de la Fase 1.2 (UsuarioData.js).
-// Cuando se implemente la Fase 1, mover esta función a UsuarioData.js y
-// actualizar el import en homePageAdmin.js.
+// TMV - Protección de rutas con sesión y rol confirmados por el backend.
+// El consumidor debe esperar el resultado antes de mostrar contenido protegido.
 // ==========================================================================
 
-import { apiFetch } from "../services/api.js";
+import { validarSesion, ROLES } from "./UsuarioData.js";
+import { obtenerToken } from "./sessionStorage.js";
 
-const TOKEN_KEY = "tmvToken";
-const SESSION_KEY = "tmvSesion";
-
-function limpiarSesion() {
-    try {
-        localStorage.removeItem(TOKEN_KEY);
-        localStorage.removeItem(SESSION_KEY);
-    } catch { /* storage no disponible */ }
-}
+// Una protección posterior reemplaza a la anterior en esta página.
+let ultimaProteccion = 0;
 
 /**
- * Exige sesión de ADMIN confirmada por el backend.
- *  - Sin token o 401  -> login.html
- *  - Rol distinto de ADMIN -> productos.html
- * @returns {Promise<boolean>} true si puede ver la página
+ * Verifica la sesión remotamente en cada llamada, sin usar el perfil simulado.
+ * - Sin sesión o sesión inválida: redirige a destinoLogin.
+ * - Sesión válida sin el rol requerido: redirige a destinoSinPermiso.
+ * - No verificable o resultado reemplazado: false, sin navegar ni limpiar sesión.
+ * Los destinos son explícitos y se resuelven respecto a la página consumidora.
+ * @param {{rolesPermitidos?: string[], destinoLogin: string,
+ * destinoSinPermiso: string}} opciones Sin roles: cualquier sesión real válida.
+ * Una lista vacía no permite ningún rol. Solo se aceptan ADMIN y USER.
+ * @returns {Promise<boolean>} true únicamente tras una validación remota vigente.
+ * @throws {TypeError} Configuración de roles o destinos incorrecta.
  */
-export async function requerirAdmin() {
-    let token = null;
-    try { token = localStorage.getItem(TOKEN_KEY); } catch { /* noop */ }
-
-    if (!token) {
-        window.location.replace("login.html");
-        return false;
+export async function requerirSesion({ rolesPermitidos, destinoLogin, destinoSinPermiso } = {}) {
+    if (![destinoLogin, destinoSinPermiso].every((destino) =>
+        typeof destino === "string" && destino.trim().length > 0)) {
+        throw new TypeError("Debes indicar los destinos de login y acceso sin permiso.");
     }
+    if (rolesPermitidos !== undefined && (!Array.isArray(rolesPermitidos)
+        || !rolesPermitidos.every((rol) => [ROLES.ADMIN, ROLES.USER].includes(rol)))) {
+        throw new TypeError("Los roles permitidos deben ser una lista de ADMIN o USER.");
+    }
+    // Copia la política para que no cambie mientras se espera al servidor.
+    const roles = rolesPermitidos === undefined ? null : [...rolesPermitidos];
+    const proteccion = ++ultimaProteccion;
+    const token = obtenerToken();
 
+    let resultado;
     try {
-        const perfil = await apiFetch("/auth/me");
-        const rol = String(perfil?.rol || "").replace(/^ROLE_/i, "").toUpperCase();
-        if (rol !== "ADMIN") {
-            window.location.replace("productos.html");
-            return false;
-        }
-        return true;
-    } catch (error) {
-        if (error?.status === 401) limpiarSesion();
-        // 401/403 o backend caído: no se muestra el panel
-        window.location.replace(error?.status === 403 ? "productos.html" : "login.html");
+        resultado = await validarSesion();
+    } catch {
+        // Ante un fallo inesperado tampoco se concede acceso ni se borra sesión.
         return false;
     }
+    if (proteccion !== ultimaProteccion) return false;
+
+    const tokenActual = obtenerToken();
+    if (resultado.estado === "sin_sesion" || resultado.estado === "invalida") {
+        // Un 401 puede haber eliminado el token; uno nuevo no debe provocar navegación.
+        if (tokenActual !== null && tokenActual !== token) return false;
+        window.location.replace(destinoLogin);
+        return false;
+    }
+    if (resultado.estado !== "autenticada" || !token || tokenActual !== token) return false;
+
+    if (roles && !roles.includes(resultado.perfil.rol)) {
+        window.location.replace(destinoSinPermiso);
+        return false;
+    }
+    return true;
+}
+
+/** @returns {Promise<boolean>} Adaptación compatible con homePageAdmin.html. */
+export async function requerirAdmin() {
+    return requerirSesion({
+        rolesPermitidos: [ROLES.ADMIN],
+        destinoLogin: "login.html",
+        destinoSinPermiso: "productos.html"
+    });
 }
