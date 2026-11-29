@@ -1,12 +1,27 @@
-// Clave en localStorage donde se guarda el arreglo de productos del carrito.
-// Estructura de cada item para usar en la página del carrito:
-// { id, title, description, price, image, category, quantity }
-export const CART_STORAGE_KEY = "tmvCarrito";
+import { obtenerToken, obtenerPerfil } from "../auth/sessionStorage.js";
+import { requerirSesion } from "../auth/authGuard.js";
+import { fetchProducts } from "../services/product-service.js";
+import { formatPrice } from "../catalog/productsData.js";
+import { createCartItem } from "../components/cartItem.js";
 
-// Obtiene los productos actuales del carrito desde localStorage
+// Prefijo en localStorage donde se guarda el carrito aislado por usuario.
+// Estructura de cada item: { id, title, description, price, image, category, quantity }
+export const CART_STORAGE_KEY = "tmvCarrito";
+const REDIRECT_STORAGE_KEY = "tmvRedirectAfterLogin";
+
+export function getCartStorageKey() {
+    const token = obtenerToken();
+    const perfil = obtenerPerfil();
+    if (!token || !perfil?.id) return null;
+    return `${CART_STORAGE_KEY}_${perfil.id}`;
+}
+
+// Obtiene los productos actuales del carrito del usuario autenticado
 export function getCart() {
+    const key = getCartStorageKey();
+    if (!key) return [];
     try {
-        const stored = localStorage.getItem(CART_STORAGE_KEY);
+        const stored = localStorage.getItem(key);
         if (!stored) return [];
         const parsed = JSON.parse(stored);
         return Array.isArray(parsed) ? parsed : [];
@@ -16,10 +31,12 @@ export function getCart() {
     }
 }
 
-// Guarda el carrito en localStorage y avisa a los demás componentes
+// Guarda el carrito del usuario en localStorage y avisa a los demás componentes
 export function saveCart(cartItems) {
+    const key = getCartStorageKey();
+    if (!key) return;
     try {
-        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+        localStorage.setItem(key, JSON.stringify(cartItems));
         notifyCartUpdated();
     } catch (error) {
         console.error("No se pudo guardar el carrito:", error);
@@ -28,6 +45,7 @@ export function saveCart(cartItems) {
 
 // Agrega un producto al carrito o incrementa su cantidad (+1) si ya existe
 export function addToCart(product) {
+    if (!getCartStorageKey()) return [];
     if (!product || product.id === undefined || product.id === null) return getCart();
 
     const cart = getCart();
@@ -82,16 +100,54 @@ export function notifyCartUpdated() {
 
 if (typeof window !== "undefined") {
     window.addEventListener("storage", (event) => {
-        if (event.key === CART_STORAGE_KEY) {
+        const key = getCartStorageKey();
+        if (key && event.key === key) {
             notifyCartUpdated();
         }
     });
 }
 
-import { formatPrice } from "../catalog/productsData.js";
-import { createCartItem } from "../components/cartItem.js";
+async function syncCartWithDatabase() {
+    const cart = getCart();
+    if (cart.length === 0) return;
 
-function initCartPage() {
+    try {
+        const { products } = await fetchProducts({ size: 100 });
+        const activeById = new Map(products.map((p) => [String(p.id), p]));
+
+        let changed = false;
+        const synced = [];
+
+        for (const item of cart) {
+            const active = activeById.get(String(item.id));
+            if (!active || active.stock <= 0) {
+                changed = true;
+                continue;
+            }
+            const clampedQty = Math.min(Number(item.quantity) || 1, active.stock);
+            if (clampedQty !== item.quantity || active.price !== item.price || active.title !== item.title) {
+                changed = true;
+            }
+            synced.push({
+                ...item,
+                title: active.title,
+                description: active.description,
+                price: active.price,
+                image: active.image,
+                category: active.category,
+                quantity: clampedQty
+            });
+        }
+
+        if (changed) {
+            saveCart(synced);
+        }
+    } catch (error) {
+        console.warn("[TMV Cart] No se pudo sincronizar el carrito con el catálogo:", error);
+    }
+}
+
+async function initCartPage() {
     const cartProducts = document.getElementById("cart-items-container");
     const cartItemsCount = document.getElementById("summary-count");
     const cartSubtotal = document.getElementById("summary-subtotal");
@@ -100,13 +156,31 @@ function initCartPage() {
 
     if (!cartProducts) return;
 
-    // Mostrar los productos del carrito
+    try {
+        sessionStorage.setItem(REDIRECT_STORAGE_KEY, window.location.href);
+    } catch {
+        // Ignorar si sessionStorage no está disponible
+    }
+
+    const sesionValida = await requerirSesion({
+        destinoLogin: "login.html",
+        destinoSinPermiso: "productos.html"
+    });
+    if (!sesionValida) return;
+
+    try {
+        sessionStorage.removeItem(REDIRECT_STORAGE_KEY);
+    } catch {
+        // Ignorar si sessionStorage no está disponible
+    }
+
+    await syncCartWithDatabase();
+
     function renderCart() {
         const cart = getCart();
 
         cartProducts.innerHTML = "";
 
-        let totalUnits = 0;
         let totalPrice = 0;
 
         if (cart.length === 0) {
@@ -127,7 +201,6 @@ function initCartPage() {
             const price = Number(product.price) || 0;
             const subtotal = price * quantity;
 
-            totalUnits += quantity;
             totalPrice += subtotal;
 
             const itemElement = createCartItem(product, {
@@ -148,7 +221,6 @@ function initCartPage() {
 
         cartProducts.appendChild(fragment);
 
-        // Actualizar resumen
         if (cartItemsCount) {
             cartItemsCount.textContent = `${cart.length} ${cart.length === 1 ? "artículo" : "artículos"}`;
         }
@@ -160,10 +232,8 @@ function initCartPage() {
         }
     }
 
-    // Guardar la cantidad modificada
     function changeQuantity(productId, newQuantity) {
         const cart = getCart();
-
         const product = cart.find((item) => String(item.id) === String(productId));
 
         if (product) {
@@ -173,13 +243,9 @@ function initCartPage() {
         }
     }
 
-    // Render inicial
     renderCart();
-
-    // Actualizar cuando cambie el carrito
     document.addEventListener("cart:updated", renderCart);
 
-    // Botón para continuar con la compra
     if (checkoutButton) {
         checkoutButton.addEventListener("click", () => {
             const cart = getCart();
@@ -189,7 +255,7 @@ function initCartPage() {
                 return;
             }
 
-            alert("Tu pedido está listo para continuar con la compra.");
+            alert("Próximamente: confirmación de pedido y pago.");
         });
     }
 }
