@@ -3,12 +3,36 @@
 // ==========================================================================
 
 import { cerrarSesion } from "../auth/UsuarioData.js";
+import {
+    obtenerPerfil,
+    TOKEN_STORAGE_KEY,
+    SESSION_STORAGE_KEY
+} from "../auth/sessionStorage.js";
+
+/**
+ * Muestra en el encabezado el nombre real del administrador en sesión JWT.
+ */
+function renderAdminUserName() {
+    const adminNameEl = document.getElementById("tmvAdminUserName");
+    if (!adminNameEl) return;
+
+    const perfil = obtenerPerfil();
+    const nombre = perfil?.usuario || perfil?.email || "";
+    adminNameEl.textContent = nombre;
+    if (perfil?.email) {
+        adminNameEl.title = perfil.email;
+    } else {
+        adminNameEl.removeAttribute("title");
+    }
+}
 
 /**
  * Inicializa los eventos del navbar de administración:
  * - Rutas dinámicas para logos y enlaces
+ * - Nombre del administrador autenticado
  * - Detección del hash de anclaje activo
  * - Despliegue y accesibilidad del menú móvil
+ * - Cierre de sesión limpiando JWT (tmvToken y tmvSesion)
  */
 export function initNavbarAdmin() {
     const brandLink = document.getElementById("tmvAdminBrandLink");
@@ -35,6 +59,17 @@ export function initNavbarAdmin() {
 
     if (logoLetters) {
         logoLetters.setAttribute("src", `${pathToRoot}assets/images/logos/logo-tmv.png`);
+    }
+
+    // Mostrar el nombre real del administrador logueado
+    renderAdminUserName();
+    if (!window.__tmvAuthAdminNavbarStorageBound) {
+        window.addEventListener("storage", (event) => {
+            if (event.key === TOKEN_STORAGE_KEY || event.key === SESSION_STORAGE_KEY || event.key === null) {
+                renderAdminUserName();
+            }
+        });
+        window.__tmvAuthAdminNavbarStorageBound = true;
     }
 
     // Manejo del cierre de sesión del administrador

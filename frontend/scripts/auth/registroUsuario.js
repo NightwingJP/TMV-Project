@@ -1,46 +1,36 @@
+// =============================================================================
+// TMV - Registro de usuarios (registroUsuario.js)
+// -----------------------------------------------------------------------------
+// Valida los campos de registro alineados con UsuarioServiceJPA del backend y
+// registra al usuario real mediante registrarUsuario() de UsuarioData.js
+// (POST /auth/register).
+// =============================================================================
+
 import {
     validateName,
     validateEmail,
-    validatePhone,
     validatePassword
 } from "../utils/utils.js";
-import {
-    guardarUsuario as guardarUsuarioStorage,
-    obtenerUsuariosRegistrados as obtenerUsuariosStorage,
-    existeUsuario,
-    ROLES,
-    USERS_STORAGE_KEY
-} from "./UsuarioData.js";
+import { registrarUsuario as registrarUsuarioBackend } from "./UsuarioData.js";
 
-// Re-exportamos la clave para mantener compatibilidad
-export { USERS_STORAGE_KEY };
-
-// Mapeo de campos con sus validadores base
-const ALL_FIELDS = [
-    { id: 'fullName', validate: validateName },
-    { id: 'email', validate: validateEmail },
-    { id: 'phone', validate: validatePhone },
-    { id: 'password', validate: validatePassword }
-];
+const MAX_USUARIO_LENGTH = 50;
+const MAX_DIRECCION_LENGTH = 255;
+const MAX_PASSWORD_LENGTH = 255;
 
 // -----------------------------------------------------------------------------
-// FUNCIONES DE VALIDACIÓN DE CAMPOS
+// FUNCIONES DE VALIDACIÓN DE CAMPOS (alineadas con UsuarioServiceJPA)
 // -----------------------------------------------------------------------------
 
-const NAME_FIELD = ALL_FIELDS.find((field) => field.id === "fullName");
-
-// Valida que el nombre tenga formato correcto y al menos 3 palabras (nombres y apellidos)
+// Valida nombre completo (solo letras, al menos nombre y apellido, máx. 50 caracteres)
 export function validarNombre(nombre) {
-    const mensajeError = NAME_FIELD.validate(nombre);
+    const mensajeError = validateName(nombre);
     if (mensajeError) {
         return mensajeError;
     }
 
     const nombreLimpio = (nombre || "").trim().replace(/\s+/g, " ");
-    const palabras = nombreLimpio.split(" ");
-
-    if (palabras.length < 3) {
-        return "Ingresa nombres y apellidos completos.";
+    if (nombreLimpio.length > MAX_USUARIO_LENGTH) {
+        return `El nombre no puede superar los ${MAX_USUARIO_LENGTH} caracteres.`;
     }
 
     return "";
@@ -65,25 +55,46 @@ export function validarTelefono(telefono) {
     return "";
 }
 
-// Valida el formato del correo mediante las reglas de utils.js
+// Valida el formato del correo mediante las reglas de utils.js (máx. 100 caracteres)
 export function validarCorreo(correo) {
     return validateEmail(correo);
 }
 
-// Valida que la contraseña cumpla los requisitos de seguridad definidos en utils.js
-export function validarContrasena(contrasena) {
-    return validatePassword(contrasena);
+// Valida la dirección de entrega (obligatoria, máx. 255 caracteres)
+export function validarDireccion(direccion) {
+    const limpia = (direccion || "").trim();
+
+    if (limpia === "") {
+        return "Ingresa tu dirección de entrega.";
+    }
+
+    if (limpia.length > MAX_DIRECCION_LENGTH) {
+        return `La dirección no puede superar los ${MAX_DIRECCION_LENGTH} caracteres.`;
+    }
+
+    return "";
 }
 
-// -----------------------------------------------------------------------------
-// GESTIÓN Y PERSISTENCIA (LOCALSTORAGE)
-// -----------------------------------------------------------------------------
+// Valida que la contraseña cumpla los requisitos de seguridad (8-255 caracteres)
+export function validarContrasena(contrasena) {
+    const mensajeError = validatePassword(contrasena);
+    if (mensajeError) {
+        return mensajeError;
+    }
+
+    if ((contrasena || "").length > MAX_PASSWORD_LENGTH) {
+        return `La contraseña no puede superar los ${MAX_PASSWORD_LENGTH} caracteres.`;
+    }
+
+    return "";
+}
 
 export function validarRegistro(datos) {
     const errores = {
         fullName: validarNombre(datos?.fullName),
         phone: validarTelefono(datos?.phone),
         email: validarCorreo(datos?.email),
+        address: validarDireccion(datos?.address),
         password: validarContrasena(datos?.password)
     };
 
@@ -91,22 +102,32 @@ export function validarRegistro(datos) {
     return { valido, errores };
 }
 
-export function obtenerUsuariosRegistrados() {
-    return obtenerUsuariosStorage();
-}
+// -----------------------------------------------------------------------------
+// COMUNICACIÓN CON EL BACKEND (vía UsuarioData.registrarUsuario)
+// -----------------------------------------------------------------------------
 
-export function guardarUsuario(nuevoUsuario) {
-    return guardarUsuarioStorage(nuevoUsuario);
-}
-
-export function registrarUsuario(datosFormulario) {
-    return guardarUsuarioStorage({
-        nombre: datosFormulario.fullName,
-        phone: datosFormulario.phone,
-        email: datosFormulario.email,
-        password: datosFormulario.password,
-        rol: ROLES.CLIENTE
-    });
+/**
+ * Registra un nuevo usuario en POST /auth/register.
+ * @param {{ fullName: string, phone: string, email: string, address: string, password: string }} datosFormulario
+ * @returns {Promise<{ exito: boolean, usuario?: object, status?: number, mensaje?: string }>}
+ */
+export async function registrarUsuario(datosFormulario) {
+    try {
+        const perfil = await registrarUsuarioBackend({
+            usuario: (datosFormulario?.fullName || "").trim().replace(/\s+/g, " "),
+            telefono: (datosFormulario?.phone || "").trim(),
+            email: (datosFormulario?.email || "").trim().toLowerCase(),
+            direccion: (datosFormulario?.address || "").trim(),
+            contrasenia: datosFormulario?.password || ""
+        });
+        return { exito: true, usuario: perfil };
+    } catch (error) {
+        return {
+            exito: false,
+            status: error?.status,
+            mensaje: error?.message || "Ocurrió un error al registrar el usuario."
+        };
+    }
 }
 
 // -----------------------------------------------------------------------------
@@ -114,23 +135,30 @@ export function registrarUsuario(datosFormulario) {
 // -----------------------------------------------------------------------------
 
 export function initRegistroUsuario() {
-    const formularioRegistro = document.getElementById("form-signup");
-    if (!formularioRegistro) return;
+    if (typeof document === "undefined") return;
 
-    // Referencias a los inputs y elementos de error del formulario de registro
+    const formularioRegistro = document.getElementById("form-signup");
+    if (!formularioRegistro || formularioRegistro.dataset.registerBound === "true") return;
+    formularioRegistro.dataset.registerBound = "true";
+
     const campoNombre = document.getElementById("signup-fullname");
     const errorNombre = document.getElementById("error-fullname");
 
-    const phoneInput = document.getElementById("signup-phone");
-    const phoneError = document.getElementById("error-phone");
+    const campoTelefono = document.getElementById("signup-phone");
+    const errorTelefono = document.getElementById("error-phone");
 
     const campoCorreo = document.getElementById("signup-email");
     const errorCorreo = document.getElementById("error-email");
+
+    const campoDireccion = document.getElementById("signup-address");
+    const errorDireccion = document.getElementById("error-address");
 
     const campoPassword = document.getElementById("signup-password");
     const errorPassword = document.getElementById("error-password");
 
     const feedbackRegistro = document.getElementById("signup-feedback");
+    const botonEnviar = formularioRegistro.querySelector('button[type="submit"]');
+    const textoOriginalBoton = botonEnviar?.textContent || "Registrarse";
 
     const limpiarFeedbackRegistro = () => {
         if (!feedbackRegistro) return;
@@ -139,192 +167,132 @@ export function initRegistroUsuario() {
         feedbackRegistro.removeAttribute("role");
     };
 
-    // 1. Validación de Nombre
-    let nombreRevisado = false;
-    const comprobarNombre = () => {
-        if (!campoNombre || !errorNombre) return true;
-        const mensaje = validarNombre(campoNombre.value);
-        errorNombre.textContent = mensaje;
-        campoNombre.setAttribute("aria-invalid", mensaje ? "true" : "false");
+    const mostrarFeedbackRegistro = (mensaje, tipo) => {
+        if (!feedbackRegistro) return;
+        feedbackRegistro.textContent = mensaje;
+        feedbackRegistro.className = `auth-feedback ${tipo === "ok" ? "is-success" : "is-error"}`;
+        feedbackRegistro.setAttribute("role", tipo === "ok" ? "status" : "alert");
+    };
+
+    const campos = [
+        { input: campoNombre, errorEl: errorNombre, errorId: "error-fullname", validate: validarNombre, revisado: false },
+        { input: campoTelefono, errorEl: errorTelefono, errorId: "error-phone", validate: validarTelefono, revisado: false },
+        { input: campoCorreo, errorEl: errorCorreo, errorId: "error-email", validate: validarCorreo, revisado: false },
+        { input: campoDireccion, errorEl: errorDireccion, errorId: "error-address", validate: validarDireccion, revisado: false },
+        { input: campoPassword, errorEl: errorPassword, errorId: "error-password", validate: validarContrasena, revisado: false }
+    ];
+
+    const comprobarCampo = (campo) => {
+        if (!campo.input) return true;
+        const mensaje = campo.validate(campo.input.value);
+        if (campo.errorEl) campo.errorEl.textContent = mensaje;
+        campo.input.setAttribute("aria-invalid", mensaje ? "true" : "false");
         return mensaje === "";
     };
 
-    if (campoNombre && errorNombre) {
-        campoNombre.setAttribute("aria-describedby", "error-fullname");
-        errorNombre.setAttribute("aria-live", "polite");
+    campos.forEach((campo) => {
+        if (!campo.input) return;
+        campo.input.setAttribute("aria-describedby", campo.errorId);
+        if (campo.errorEl) campo.errorEl.setAttribute("aria-live", "polite");
 
-        campoNombre.addEventListener("blur", () => {
-            nombreRevisado = true;
-            comprobarNombre();
+        campo.input.addEventListener("blur", () => {
+            campo.revisado = true;
+            comprobarCampo(campo);
         });
 
-        campoNombre.addEventListener("input", () => {
-            if (nombreRevisado) comprobarNombre();
+        campo.input.addEventListener("input", () => {
+            if (campo.revisado) comprobarCampo(campo);
             limpiarFeedbackRegistro();
         });
-    }
+    });
 
-    // 2. Validación de Teléfono
-    let telefonoRevisado = false;
-    const comprobarTelefono = () => {
-        if (!phoneInput || !phoneError) return true;
-        const mensaje = validarTelefono(phoneInput.value);
-        phoneError.textContent = mensaje;
-        phoneInput.setAttribute("aria-invalid", mensaje ? "true" : "false");
-        return mensaje === "";
-    };
+    let enviando = false;
 
-    if (phoneInput && phoneError) {
-        phoneInput.setAttribute("aria-describedby", "error-phone");
-        phoneError.setAttribute("aria-live", "polite");
-
-        phoneInput.addEventListener("blur", () => {
-            telefonoRevisado = true;
-            comprobarTelefono();
-        });
-
-        phoneInput.addEventListener("input", () => {
-            if (telefonoRevisado) comprobarTelefono();
-            limpiarFeedbackRegistro();
-        });
-    }
-
-    // 3. Validación de Correo
-    let correoRevisado = false;
-    const comprobarCorreo = () => {
-        if (!campoCorreo || !errorCorreo) return true;
-        const mensaje = validarCorreo(campoCorreo.value);
-        errorCorreo.textContent = mensaje;
-        campoCorreo.setAttribute("aria-invalid", mensaje ? "true" : "false");
-        return mensaje === "";
-    };
-
-    if (campoCorreo && errorCorreo) {
-        campoCorreo.setAttribute("aria-describedby", "error-email");
-        errorCorreo.setAttribute("aria-live", "polite");
-
-        campoCorreo.addEventListener("blur", () => {
-            correoRevisado = true;
-            comprobarCorreo();
-        });
-
-        campoCorreo.addEventListener("input", () => {
-            if (correoRevisado) comprobarCorreo();
-            limpiarFeedbackRegistro();
-        });
-    }
-
-    // 4. Validación de Contraseña
-    let passwordRevisada = false;
-    const comprobarPassword = () => {
-        if (!campoPassword || !errorPassword) return true;
-        const mensaje = validarContrasena(campoPassword.value);
-        errorPassword.textContent = mensaje;
-        campoPassword.setAttribute("aria-invalid", mensaje ? "true" : "false");
-        return mensaje === "";
-    };
-
-    if (campoPassword && errorPassword) {
-        campoPassword.setAttribute("aria-describedby", "error-password");
-        errorPassword.setAttribute("aria-live", "polite");
-
-        campoPassword.addEventListener("blur", () => {
-            passwordRevisada = true;
-            comprobarPassword();
-        });
-
-        campoPassword.addEventListener("input", () => {
-            if (passwordRevisada) comprobarPassword();
-            limpiarFeedbackRegistro();
-        });
-    }
-
-    // 5. Envío del Formulario de Registro
-    formularioRegistro.addEventListener("submit", (event) => {
+    formularioRegistro.addEventListener("submit", async (event) => {
         event.preventDefault();
+        if (enviando) return;
+
         limpiarFeedbackRegistro();
 
-        nombreRevisado = true;
-        telefonoRevisado = true;
-        correoRevisado = true;
-        passwordRevisada = true;
-
-        const nombreValido = comprobarNombre();
-        const telefonoValido = comprobarTelefono();
-        const correoValido = comprobarCorreo();
-        const passwordValido = comprobarPassword();
-
-        if (!nombreValido) {
-            campoNombre?.focus();
-            return;
-        }
-
-        if (!telefonoValido) {
-            phoneInput?.focus();
-            return;
-        }
-
-        if (!correoValido) {
-            campoCorreo?.focus();
-            return;
-        }
-
-        if (!passwordValido) {
-            campoPassword?.focus();
-            return;
-        }
-
-        // Validación de correo ya registrado en el sistema
-        const emailIngresado = (campoCorreo?.value || "").trim().toLowerCase();
-        if (existeUsuario(emailIngresado)) {
-            const mensajeDuplicado = "Este correo electrónico ya se encuentra registrado.";
-            if (errorCorreo) errorCorreo.textContent = mensajeDuplicado;
-            campoCorreo?.setAttribute("aria-invalid", "true");
-            if (feedbackRegistro) {
-                feedbackRegistro.textContent = "El correo ya está registrado. Inicia sesión o utiliza otro.";
-                feedbackRegistro.className = "auth-feedback is-error";
-                feedbackRegistro.setAttribute("role", "alert");
+        let primerInvalido = null;
+        campos.forEach((campo) => {
+            campo.revisado = true;
+            const esValido = comprobarCampo(campo);
+            if (!esValido && !primerInvalido) {
+                primerInvalido = campo.input;
             }
-            campoCorreo?.focus();
+        });
+
+        if (primerInvalido) {
+            primerInvalido.focus();
             return;
         }
 
-        // Extracción de datos y guardado en localStorage
-        const formData = new FormData(formularioRegistro);
-        const datos = Object.fromEntries(formData.entries());
-        const resultado = registrarUsuario(datos);
+        const datos = {
+            fullName: campoNombre?.value || "",
+            phone: campoTelefono?.value || "",
+            email: campoCorreo?.value || "",
+            address: campoDireccion?.value || "",
+            password: campoPassword?.value || ""
+        };
+        const emailIngresado = datos.email.trim().toLowerCase();
 
-        if (resultado.exito) {
-            if (feedbackRegistro) {
-                feedbackRegistro.textContent = "¡Registro exitoso! Ya puedes iniciar sesión con tus credenciales.";
-                feedbackRegistro.className = "auth-feedback is-success";
-                feedbackRegistro.setAttribute("role", "status");
-            }
+        enviando = true;
+        if (botonEnviar) {
+            botonEnviar.disabled = true;
+            botonEnviar.textContent = "Registrando...";
+        }
 
-            formularioRegistro.reset();
-            nombreRevisado = false;
-            telefonoRevisado = false;
-            correoRevisado = false;
-            passwordRevisada = false;
+        try {
+            const resultado = await registrarUsuario(datos);
 
-            // Pre-llenar el correo en el formulario de login para agilizar la entrada
-            const campoSigninEmail = document.getElementById("signin-email");
-            if (campoSigninEmail) {
-                campoSigninEmail.value = emailIngresado;
+            if (resultado.exito) {
+                mostrarFeedbackRegistro(
+                    "¡Registro exitoso! Ya puedes iniciar sesión con tus credenciales.",
+                    "ok"
+                );
+
+                formularioRegistro.reset();
+                campos.forEach((campo) => {
+                    campo.revisado = false;
+                    if (campo.errorEl) campo.errorEl.textContent = "";
+                    campo.input?.setAttribute("aria-invalid", "false");
+                });
+
+                const campoSigninEmail = document.getElementById("signin-email");
+                if (campoSigninEmail) {
+                    campoSigninEmail.value = emailIngresado;
+                }
+
+                setTimeout(() => {
+                    const notebook = document.getElementById("authNotebook");
+                    notebook?.classList.remove("active");
+                    const campoSigninPass = document.getElementById("signin-password");
+                    campoSigninPass?.focus();
+                }, 1500);
+                return;
             }
 
-            // Deslizar automáticamente hacia el panel de login tras un breve delay
-            setTimeout(() => {
-                const notebook = document.getElementById("authNotebook");
-                notebook?.classList.remove("active");
-                const campoSigninPass = document.getElementById("signin-password");
-                campoSigninPass?.focus();
-            }, 1500);
-        } else {
-            if (feedbackRegistro) {
-                feedbackRegistro.textContent = resultado.mensaje || "Ocurrió un error al registrar el usuario.";
-                feedbackRegistro.className = "auth-feedback is-error";
-                feedbackRegistro.setAttribute("role", "alert");
+            const msg = resultado.mensaje || "Ocurrió un error al registrar el usuario.";
+            mostrarFeedbackRegistro(msg, "error");
+
+            if (resultado.status === 409) {
+                const msgLower = msg.toLowerCase();
+                if (msgLower.includes("email") || msgLower.includes("correo")) {
+                    if (errorCorreo) errorCorreo.textContent = msg;
+                    campoCorreo?.setAttribute("aria-invalid", "true");
+                    campoCorreo?.focus();
+                } else if (msgLower.includes("usuario") || msgLower.includes("nombre")) {
+                    if (errorNombre) errorNombre.textContent = msg;
+                    campoNombre?.setAttribute("aria-invalid", "true");
+                    campoNombre?.focus();
+                }
+            }
+        } finally {
+            enviando = false;
+            if (botonEnviar) {
+                botonEnviar.disabled = false;
+                botonEnviar.textContent = textoOriginalBoton;
             }
         }
     });
