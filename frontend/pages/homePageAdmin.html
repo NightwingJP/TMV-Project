@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="../styles/pages/homePageAdmin.css">
 </head>
 
-<body>
+<body style="visibility:hidden">
     <!-- Header y Navbar Administrativo -->
 
     <!-- ==================== HEADER ADMIN ==================== -->
@@ -41,26 +41,26 @@
         <!-- Tarjeta para Agregar Producto -->
         <section id="agregar-producto" class="admin-product-card">
             <div class="card-header">
-                <h2>Agregar nuevo producto</h2>
-                <p>Completa la información y selecciona una imagen para agregar un producto al catálogo.</p>
+                <h2 id="tituloFormulario">Agregar nuevo producto</h2>
+                <p id="subtituloFormulario">Completa la información e indica la URL o ruta de la imagen para agregar un producto al catálogo.</p>
             </div>
 
-            <form id="formAgregarProducto">
+            <form id="formAgregarProducto" novalidate>
+                <input type="hidden" id="editProductId" value="">
                 <!-- Imagen del Producto -->
                 <div class="imagen-producto">
                     <img id="vistaPrevia" src="https://placehold.co/300x240?text=Producto"
                         alt="Vista previa del producto">
-                    <label for="imagenProducto" class="btn-imagen" tabindex="0">
-                        Seleccionar imagen
-                    </label>
-                    <input type="file" id="imagenProducto" accept="image/*" hidden required>
+                    <label for="imagenUrlProducto" class="btn-imagen-label">URL o ruta de la imagen</label>
+                    <input type="text" id="imagenUrlProducto" maxlength="255"
+                        placeholder="../assets/images/products/clorox.jpeg">
                 </div>
 
                 <!-- Campos de Información -->
                 <div class="campos-datos">
                     <div class="campo-producto">
                         <label for="tituloProducto">Título del producto</label>
-                        <input type="text" id="tituloProducto" placeholder="Ej. Limpiador Multiusos Concentrado" required>
+                        <input type="text" id="tituloProducto" placeholder="Ej. Limpiador Multiusos Concentrado" maxlength="120" required>
                     </div>
 
                     <div class="campo-producto">
@@ -83,14 +83,24 @@
 
                     <div class="campo-producto">
                         <label for="precioProducto">Precio (COP)</label>
-                        <input type="number" id="precioProducto" placeholder="Ej. 12500" min="50" step="50"
+                        <input type="number" id="precioProducto" placeholder="Ej. 12500" min="0.01" step="0.01"
                             required>
+                    </div>
+
+                    <div class="campo-producto">
+                        <label for="stockProducto">Stock disponible</label>
+                        <input type="number" id="stockProducto" placeholder="Ej. 25" min="0" step="1" value="0" required>
                     </div>
                 </div>
 
-                <button type="submit" class="btn-agregar-catalogo">
-                    + Agregar al catálogo
-                </button>
+                <div class="acciones-formulario">
+                    <button type="submit" id="btnGuardarProducto" class="btn-agregar-catalogo">
+                        + Agregar al catálogo
+                    </button>
+                    <button type="button" id="btnCancelarEdicion" class="btn-cancelar-edicion" hidden>
+                        Cancelar edición
+                    </button>
+                </div>
 
                 <p id="mensajeProducto" role="status"></p>
             </form>
@@ -98,144 +108,11 @@
 
         <!-- Catálogo de Productos Agregados -->
         <section id="mis-productos" class="catalogo-admin">
-            <h2>Productos agregados por el Administrador</h2>
-            <p class="admin-section-subtitle">Los productos listados aquí se sincronizan automáticamente con la tienda pública (Catálogo de Productos). Al eliminarlos, se borrarán de ambas páginas.</p>
-            <div id="listaProductos" class="lista-productos"></div>
+            <h2>Catálogo de productos</h2>
+            <p class="admin-section-subtitle">Estos productos provienen de la base de datos y son los mismos que ve el cliente en la tienda pública. Al eliminar uno, se retira del catálogo.</p>
+            <div id="listaProductos" class="lista-productos" aria-live="polite"></div>
         </section>
 
-        <!-- ==================== PRODUCTOS BASE DE TMV ==================== -->
-        <div class="py-4">
-        
-        
-        <!-- ==================== TARJETAS DE LOS PRODUCTOS BASE DE TMV ==================== -->
-        <section class="container mb-5">
-            <h2 class="text-center mb-4">Mis Productos</h2>
-            <div class="admin-products-grid row" id="contenedorProductos">
-                
-                <!-- Tarjeta 1 -->
-                <article class="col product-card card-tmv-soft">
-                    <div class="product-img-wrapper">
-                        <img src="../assets/images/products/balde trapero.webp" alt="Balde Trapero">
-                    </div>
-                    <h3>Balde Trapero</h3>
-                    <p class="product-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor.</p>
-                    <p class="product-price"><strong>$32.500</strong></p>
-                    <button class="btn-tmv w-100">Modificar</button>
-                </article>
-
-                <!-- Tarjeta 2 -->
-                <article class="col product-card card-tmv-soft">
-                    <div class="product-img-wrapper">
-                        <img src="../assets/images/products/cepillo-ropa.jpg" alt="Cepillo Ropa">
-                    </div>
-                    <h3>Cepillo para Ropa</h3>
-                    <p class="product-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor.</p>
-                    <p class="product-price"><strong>$5.500</strong></p>
-                    <button class="btn-tmv w-100">Modificar</button>
-                </article>
-
-                <!-- Tarjeta 3 -->
-                <article class="col product-card card-tmv-soft">
-                    <div class="product-img-wrapper">
-                        <img src="../assets/images/products/clorox.jpeg" alt="Clorox">
-                    </div>
-                    <h3>Clorox</h3>
-                    <p class="product-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor.</p>
-                    <p class="product-price"><strong>$2.800</strong></p>
-                    <button class="btn-tmv w-100">Modificar</button>
-                </article>
-
-                <!-- Tarjeta 4 -->
-                <article class="col product-card card-tmv-soft">
-                    <div class="product-img-wrapper">
-                        <img src="../assets/images/products/detergentePolvo.png" alt="Detergente en polvo">
-                    </div>
-                    <h3>Detergente en Polvo</h3>
-                    <p class="product-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor.</p>
-                    <p class="product-price"><strong>$8.500</strong></p>
-                    <button class="btn-tmv w-100">Modificar</button>
-                </article>
-
-                <!-- Tarjeta 5 -->
-                <article class="col product-card card-tmv-soft">
-                    <div class="product-img-wrapper">
-                        <img src="../assets/images/products/escoba.jpg" alt="Escoba">
-                    </div>
-                    <h3>Escoba</h3>
-                    <p class="product-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor.</p>
-                    <p class="product-price"><strong>$8.500</strong></p>
-                    <button class="btn-tmv w-100">Modificar</button>
-                </article>
-
-                <!-- Tarjeta 6 -->
-                <article class="col product-card card-tmv-soft">
-                    <div class="product-img-wrapper">
-                        <img src="../assets/images/products/fabuloso.jpg" alt="Fabuloso">
-                    </div>
-                    <h3>Fabuloso</h3>
-                    <p class="product-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor.</p>
-                    <p class="product-price"><strong>$7.500</strong></p>
-                    <button class="btn-tmv w-100">Modificar</button>
-                </article>
-
-                <!-- Tarjeta 7 -->
-                <article class="col product-card card-tmv-soft">
-                    <div class="product-img-wrapper">
-                        <img src="../assets/images/products/guantes-limpieza.jpg" alt="Guantes limpieza">
-                    </div>
-                    <h3>Guantes de Limpieza</h3>
-                    <p class="product-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor.</p>
-                    <p class="product-price"><strong>$5.800</strong></p>
-                    <button class="btn-tmv w-100">Modificar</button>
-                </article>
-
-                <!-- Tarjeta 8 -->
-                <article class="col product-card card-tmv-soft">
-                    <div class="product-img-wrapper">
-                        <img src="../assets/images/products/jabon-barra.jpg" alt="Jabón en barra">
-                    </div>
-                    <h3>Jabón en Barra</h3>
-                    <p class="product-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor.</p>
-                    <p class="product-price"><strong>$2.000</strong></p>
-                    <button class="btn-tmv w-100">Modificar</button>
-                </article>
-
-                <!-- Tarjeta 9 -->
-                <article class="col product-card card-tmv-soft">
-                    <div class="product-img-wrapper">
-                        <img src="../assets/images/products/lavaloza.webp" alt="Lavaloza">
-                    </div>
-                    <h3>Lavaloza</h3>
-                    <p class="product-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor.</p>
-                    <p class="product-price"><strong>$8.500</strong></p>
-                    <button class="btn-tmv w-100">Modificar</button>
-                </article>
-
-                <!-- Tarjeta 10 -->
-                <article class="col product-card card-tmv-soft">
-                    <div class="product-img-wrapper">
-                        <img src="../assets/images/products/trapero.jpeg" alt="Trapero">
-                    </div>
-                    <h3>Trapero</h3>
-                    <p class="product-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor.</p>
-                    <p class="product-price"><strong>$8.500</strong></p>
-                    <button class="btn-tmv w-100">Modificar</button>
-                </article>
-
-                <!-- Tarjeta 11 -->
-                <article class="col product-card card-tmv-soft">
-                    <div class="product-img-wrapper">
-                        <img src="../assets/images/products/wipe.jpg" alt="Wipe (Toallas húmedas)">
-                    </div>
-                    <h3>Wipe (Toallas húmedas)</h3>
-                    <p class="product-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor.</p>
-                    <p class="product-price"><strong>$9.000</strong></p>
-                    <button class="btn-tmv w-100">Modificar</button>
-                </article>
-
-            </div>
-        </section>
-        </div>
     </main>
 
     <!-- Footer -->

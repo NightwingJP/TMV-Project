@@ -1,248 +1,335 @@
 // ==========================================================================
 // TMV - Panel de Administración (homePageAdmin.js)
-// Gestión de formulario para agregar/eliminar productos sincronizados con el catálogo
+// CRUD de productos contra la API (MySQL): crear, modificar y retirar.
 // ==========================================================================
 
+import { requerirAdmin } from "../auth/authGuard.js";
 import {
-    getCustomProducts,
-    saveProduct,
-    deleteProduct,
-    formatPrice
-} from "../catalog/productsData.js";
-
-const formulario = document.getElementById("formAgregarProducto");
-const inputImagen = document.getElementById("imagenProducto");
-const vistaPrevia = document.getElementById("vistaPrevia");
-const listaProductos = document.getElementById("listaProductos");
-const mensaje = document.getElementById("mensajeProducto");
-const selectCategoria = document.getElementById("categoriaProducto");
+    fetchProducts,
+    createProduct,
+    updateProduct,
+    deleteProduct
+} from "../services/product-service.js";
 
 const PLACEHOLDER_IMAGE = "https://placehold.co/300x240?text=TMV+Producto";
-let imagenSeleccionada = "";
 
-/**
- * Comprime una imagen a dimensiones razonables para evitar exceder la cuota de localStorage.
- * @param {File} archivo
- * @param {Function} callback (dataUrl)
- */
-function comprimirImagen(archivo, callback) {
-    const lector = new FileReader();
+const MAX_TITULO = 120;
+const MAX_CATEGORIA = 60;
+const MAX_IMAGEN = 255;
 
-    lector.onload = function (evento) {
-        const img = new Image();
-        img.onload = function () {
-            const canvas = document.createElement("canvas");
-            const maxDimension = 500;
-            let width = img.width;
-            let height = img.height;
+/** Id del producto en edición; null cuando el formulario está en modo "crear". */
+let editingProductId = null;
+let productosCache = [];
+let timerMensaje = null;
 
-            if (width > height) {
-                if (width > maxDimension) {
-                    height = Math.round((height * maxDimension) / width);
-                    width = maxDimension;
-                }
-            } else {
-                if (height > maxDimension) {
-                    width = Math.round((width * maxDimension) / height);
-                    height = maxDimension;
-                }
-            }
+// Referencias al DOM (se asignan en init)
+let formulario, vistaPrevia, listaProductos, mensaje;
+let inputTitulo, selectCategoria, inputDescripcion, inputPrecio, inputStock, inputImagen, inputEditId;
+let tituloFormulario, subtituloFormulario, btnGuardar, btnCancelar;
 
-            canvas.width = width;
-            canvas.height = height;
+const formatearPrecio = (valor) =>
+    new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 2 })
+        .format(Number(valor) || 0);
 
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, width, height);
+function mostrarMensaje(texto, tipo = "ok") {
+    if (!mensaje) return;
+    const colores = { ok: "#155724", error: "#dc3545", aviso: "#856404" };
+    mensaje.style.color = colores[tipo] || colores.ok;
+    mensaje.textContent = texto;
+    clearTimeout(timerMensaje);
+    if (tipo !== "error") {
+        timerMensaje = setTimeout(() => { mensaje.textContent = ""; }, 5000);
+    }
+}
 
-            const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.75);
-            callback(compressedDataUrl);
-        };
+/** Traduce errores HTTP del backend a mensajes claros para el administrador. */
+function mensajeDeError(error) {
+    switch (error?.status) {
+        case 400: return `Datos inválidos: ${error.message}`;
+        case 401: return "Tu sesión expiró. Inicia sesión de nuevo como administrador.";
+        case 403: return "No tienes permisos de administrador para esta acción.";
+        case 404: return "El producto ya no existe en el catálogo.";
+        case 409: return "El producto ya fue retirado del catálogo.";
+        default: return error?.message || "Ocurrió un error inesperado.";
+    }
+}
 
-        img.onerror = function () {
-            callback(PLACEHOLDER_IMAGE);
-        };
+function manejarErrorSesion(error) {
+    if (error?.status === 401 || error?.status === 403) {
+        setTimeout(() => window.location.replace("login.html"), 1800);
+    }
+}
 
-        img.src = evento.target.result;
+// ---------- Formulario: modos crear / editar ----------
+
+function actualizarVistaPrevia() {
+    const url = inputImagen.value.trim();
+    vistaPrevia.src = url || PLACEHOLDER_IMAGE;
+}
+
+function asegurarOpcionCategoria(categoria) {
+    const existe = Array.from(selectCategoria.options).some((o) => o.value === categoria);
+    if (!existe && categoria) {
+        selectCategoria.add(new Option(categoria, categoria));
+    }
+}
+
+function salirModoEdicion() {
+    editingProductId = null;
+    inputEditId.value = "";
+    formulario.reset();
+    tituloFormulario.textContent = "Agregar nuevo producto";
+    subtituloFormulario.textContent = "Completa la información e indica la URL o ruta de la imagen para agregar un producto al catálogo.";
+    btnGuardar.textContent = "+ Agregar al catálogo";
+    btnCancelar.hidden = true;
+    inputStock.value = "0";
+    vistaPrevia.src = PLACEHOLDER_IMAGE;
+}
+
+function entrarModoEdicion(producto) {
+    editingProductId = producto.id;
+    inputEditId.value = String(producto.id);
+
+    inputTitulo.value = producto.title;
+    asegurarOpcionCategoria(producto.category);
+    selectCategoria.value = producto.category;
+    inputDescripcion.value = producto.description;
+    inputPrecio.value = producto.price;
+    inputStock.value = producto.stock;
+    inputImagen.value = producto.rawImage || "";
+    actualizarVistaPrevia();
+
+    tituloFormulario.textContent = "Editar producto";
+    subtituloFormulario.textContent = `Modificando "${producto.title}". Guarda los cambios o cancela la edición.`;
+    btnGuardar.textContent = "Guardar cambios";
+    btnCancelar.hidden = false;
+
+    mensaje.textContent = "";
+    document.getElementById("agregar-producto")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    inputTitulo.focus({ preventScroll: true });
+}
+
+// ---------- Validación local ----------
+
+function leerYValidarFormulario() {
+    const titulo = inputTitulo.value.trim();
+    const categoria = selectCategoria.value.trim();
+    const descripcion = inputDescripcion.value.trim();
+    const precio = Number(inputPrecio.value);
+    const stockTexto = inputStock.value.trim();
+    const stock = Number(stockTexto);
+    const imagen = inputImagen.value.trim();
+
+    if (!titulo || titulo.length > MAX_TITULO) {
+        return { error: `El nombre es obligatorio y admite hasta ${MAX_TITULO} caracteres.` };
+    }
+    if (!categoria || categoria.length > MAX_CATEGORIA) {
+        return { error: `La categoría es obligatoria y admite hasta ${MAX_CATEGORIA} caracteres.` };
+    }
+    if (!inputPrecio.value || !Number.isFinite(precio) || precio <= 0) {
+        return { error: "El precio debe ser mayor que cero." };
+    }
+    if (Math.round(precio * 100) / 100 !== precio) {
+        return { error: "El precio admite máximo 2 decimales." };
+    }
+    if (stockTexto === "" || !Number.isInteger(stock) || stock < 0) {
+        return { error: "El stock debe ser un número entero igual o mayor a cero." };
+    }
+    if (imagen.length > MAX_IMAGEN) {
+        return { error: `La URL de la imagen admite hasta ${MAX_IMAGEN} caracteres.` };
+    }
+
+    return { datos: { title: titulo, category: categoria, description: descripcion, price: precio, stock, image: imagen } };
+}
+
+// ---------- Envío (POST / PATCH) ----------
+
+async function manejarEnvio(evento) {
+    evento.preventDefault();
+
+    const { error, datos } = leerYValidarFormulario();
+    if (error) {
+        mostrarMensaje(error, "error");
+        return;
+    }
+
+    btnGuardar.disabled = true;
+    try {
+        if (editingProductId === null) {
+            const creado = await createProduct(datos);
+            salirModoEdicion();
+            mostrarMensaje(`¡Producto "${creado.title}" agregado con éxito al catálogo!`, "ok");
+        } else {
+            const actualizado = await updateProduct(editingProductId, datos);
+            salirModoEdicion();
+            mostrarMensaje(`Producto "${actualizado.title}" actualizado correctamente.`, "ok");
+        }
+        await renderizarProductosAdmin();
+    } catch (err) {
+        console.error("[TMV Admin] Error al guardar producto:", err);
+        mostrarMensaje(mensajeDeError(err), "error");
+        manejarErrorSesion(err);
+        // Si el producto ya no está activo, salimos de edición y refrescamos la lista
+        if (editingProductId !== null && (err.status === 404 || err.status === 409)) {
+            salirModoEdicion();
+            await renderizarProductosAdmin();
+        }
+    } finally {
+        btnGuardar.disabled = false;
+    }
+}
+
+// ---------- Eliminar ----------
+
+async function manejarEliminar(producto) {
+    const confirmado = window.confirm(
+        `¿Deseas eliminar el producto "${producto.title}"? Dejará de mostrarse en el catálogo público.`
+    );
+    if (!confirmado) return;
+
+    try {
+        await deleteProduct(producto.id);
+        if (editingProductId === producto.id) salirModoEdicion();
+        mostrarMensaje(`El producto "${producto.title}" fue eliminado del catálogo.`, "aviso");
+    } catch (err) {
+        console.error("[TMV Admin] Error al eliminar producto:", err);
+        mostrarMensaje(mensajeDeError(err), "error");
+        manejarErrorSesion(err);
+    }
+    await renderizarProductosAdmin();
+}
+
+// ---------- Render ----------
+
+function crearTarjeta(producto) {
+    const tarjeta = document.createElement("article");
+    tarjeta.className = "producto-catalogo";
+    tarjeta.dataset.productId = String(producto.id);
+
+    const imagen = document.createElement("img");
+    imagen.src = producto.image;
+    imagen.alt = producto.title;
+    imagen.onerror = function () {
+        this.onerror = null;
+        this.src = PLACEHOLDER_IMAGE;
     };
 
-    lector.readAsDataURL(archivo);
-}
+    const categoriaTag = document.createElement("span");
+    categoriaTag.className = "producto-categoria-tag";
+    categoriaTag.textContent = producto.category;
 
-// 1. Manejo del input de imagen
-if (inputImagen && vistaPrevia) {
-    inputImagen.addEventListener("change", function () {
-        const archivo = this.files[0];
-        if (!archivo) return;
+    const titulo = document.createElement("h3");
+    titulo.textContent = producto.title;
 
-        if (!archivo.type.startsWith("image/")) {
-            if (mensaje) mensaje.textContent = "Selecciona un archivo de imagen válido.";
-            this.value = "";
-            return;
-        }
+    const descripcion = document.createElement("p");
+    descripcion.textContent = producto.description;
 
-        comprimirImagen(archivo, (dataUrl) => {
-            imagenSeleccionada = dataUrl;
-            vistaPrevia.src = dataUrl;
-            if (mensaje) mensaje.textContent = "";
-        });
-    });
-}
+    const precio = document.createElement("p");
+    precio.className = "precio-producto";
+    precio.textContent = formatearPrecio(producto.price);
 
-// 2. Manejo del envío del formulario para agregar producto
-if (formulario) {
-    formulario.addEventListener("submit", function (evento) {
-        evento.preventDefault();
+    const stock = document.createElement("p");
+    stock.className = "stock-producto" + (producto.stock === 0 ? " sin-stock" : "");
+    stock.textContent = producto.stock === 0 ? "Sin stock" : `Stock disponible: ${producto.stock}`;
 
-        const titulo = document.getElementById("tituloProducto")?.value.trim();
-        const descripcion = document.getElementById("descripcionProducto")?.value.trim();
-        const precio = Number(document.getElementById("precioProducto")?.value);
-        const categoria = selectCategoria?.value || "General";
+    const btnModificar = document.createElement("button");
+    btnModificar.type = "button";
+    btnModificar.className = "btn-modificar-producto";
+    btnModificar.textContent = "Modificar";
+    btnModificar.addEventListener("click", () => entrarModoEdicion(producto));
 
-        if (!titulo || !descripcion || !Number.isFinite(precio) || precio <= 0) {
-            if (mensaje) {
-                mensaje.style.color = "#dc3545";
-                mensaje.textContent = "Por favor completa todos los campos con valores válidos.";
-            }
-            return;
-        }
+    const btnEliminar = document.createElement("button");
+    btnEliminar.type = "button";
+    btnEliminar.className = "btn-eliminar-producto";
+    btnEliminar.innerHTML = `
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        </svg>
+        <span>Eliminar del catálogo</span>
+    `;
+    btnEliminar.addEventListener("click", () => manejarEliminar(producto));
 
-        try {
-            // Guardar producto sincronizado con productsData
-            const nuevoProducto = saveProduct({
-                title: titulo,
-                description: descripcion,
-                price: precio,
-                image: imagenSeleccionada || PLACEHOLDER_IMAGE,
-                category: categoria
-            });
-
-            // Limpiar formulario y vista previa
-            formulario.reset();
-            imagenSeleccionada = "";
-            if (vistaPrevia) vistaPrevia.src = PLACEHOLDER_IMAGE;
-
-            if (mensaje) {
-                mensaje.style.color = "#155724";
-                mensaje.textContent = `¡Producto "${nuevoProducto.title}" agregado con éxito al catálogo!`;
-                setTimeout(() => {
-                    if (mensaje.textContent.includes("agregado con éxito")) {
-                        mensaje.textContent = "";
-                    }
-                }, 4000);
-            }
-
-            renderizarProductosAdmin();
-        } catch (error) {
-            console.error("[TMV Admin] Error al guardar producto:", error);
-            if (mensaje) {
-                mensaje.style.color = "#dc3545";
-                mensaje.textContent = "No se pudo guardar el producto. La memoria local podría estar llena.";
-            }
-        }
-    });
+    tarjeta.append(imagen, categoriaTag, titulo, descripcion, precio, stock, btnModificar, btnEliminar);
+    return tarjeta;
 }
 
 /**
- * Renderiza la lista de productos personalizados agregados por el administrador.
- * Cada tarjeta incluye la información del producto y un botón para eliminarlo.
+ * Consulta los productos activos en el backend y los pinta en el panel.
  */
-export function renderizarProductosAdmin() {
+export async function renderizarProductosAdmin() {
     if (!listaProductos) return;
 
-    listaProductos.innerHTML = "";
-    const customProducts = getCustomProducts();
-
-    if (customProducts.length === 0) {
+    try {
+        const { products } = await fetchProducts({ size: 100 });
+        // Conserva la imagen tal como está en BD (sin el placeholder por defecto) para editarla
+        productosCache = products.map((p) => ({ ...p, rawImage: p.image.endsWith("perfil-tmv.jpg") ? "" : p.image }));
+    } catch (err) {
+        console.error("[TMV Admin] No se pudo cargar el catálogo:", err);
         listaProductos.innerHTML = `
             <div class="admin-empty-state">
-                <p><strong>No has agregado productos personalizados aún.</strong></p>
-                <small>Los productos que agregues desde el formulario superior aparecerán aquí y en la tienda pública (productos.html). Los 11 productos base siempre se mantienen.</small>
-            </div>
-        `;
+                <p><strong>No se pudo cargar el catálogo.</strong></p>
+                <small>${err.message}</small>
+            </div>`;
+        return;
+    }
+
+    listaProductos.innerHTML = "";
+
+    if (productosCache.length === 0) {
+        listaProductos.innerHTML = `
+            <div class="admin-empty-state">
+                <p><strong>No hay productos activos en el catálogo.</strong></p>
+                <small>Agrega uno desde el formulario superior y aparecerá aquí y en la tienda pública (productos.html).</small>
+            </div>`;
         return;
     }
 
     const fragment = document.createDocumentFragment();
-
-    customProducts.forEach((producto) => {
-        const tarjeta = document.createElement("article");
-        tarjeta.className = "producto-catalogo";
-        tarjeta.setAttribute("data-product-id", String(producto.id));
-
-        // Imagen
-        const imagen = document.createElement("img");
-        imagen.src = producto.image || producto.imagen || PLACEHOLDER_IMAGE;
-        imagen.alt = producto.title || producto.titulo || "Producto TMV";
-        imagen.onerror = function () {
-            this.onerror = null;
-            this.src = PLACEHOLDER_IMAGE;
-        };
-
-        // Categoría
-        const categoriaTag = document.createElement("span");
-        categoriaTag.className = "producto-categoria-tag";
-        categoriaTag.textContent = producto.category || producto.categoria || "General";
-
-        // Título
-        const titulo = document.createElement("h3");
-        titulo.textContent = producto.title || producto.titulo || "Producto sin título";
-
-        // Descripción
-        const descripcion = document.createElement("p");
-        descripcion.textContent = producto.description || producto.descripcion || "Sin descripción disponible.";
-
-        // Precio
-        const precio = document.createElement("p");
-        precio.className = "precio-producto";
-        precio.textContent = formatPrice(Number(producto.price || producto.precio) || 0);
-
-        // Botón Eliminar
-        const btnEliminar = document.createElement("button");
-        btnEliminar.type = "button";
-        btnEliminar.className = "btn-eliminar-producto";
-        btnEliminar.innerHTML = `
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="3 6 5 6 21 6"></polyline>
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-            </svg>
-            <span>Eliminar del catálogo</span>
-        `;
-
-        btnEliminar.addEventListener("click", () => {
-            const confirmado = window.confirm(
-                `¿Deseas eliminar el producto "${producto.title || producto.titulo}"? Esta acción lo borrará tanto de este panel como de la página pública de productos.`
-            );
-
-            if (confirmado) {
-                const eliminado = deleteProduct(producto.id);
-                if (eliminado) {
-                    renderizarProductosAdmin();
-                    if (mensaje) {
-                        mensaje.style.color = "#856404";
-                        mensaje.textContent = `El producto "${producto.title || producto.titulo}" fue eliminado de ambas páginas.`;
-                        setTimeout(() => {
-                            if (mensaje.textContent.includes("fue eliminado")) {
-                                mensaje.textContent = "";
-                            }
-                        }, 4000);
-                    }
-                }
-            }
-        });
-
-        tarjeta.append(imagen, categoriaTag, titulo, descripcion, precio, btnEliminar);
-        fragment.appendChild(tarjeta);
-    });
-
+    productosCache.forEach((p) => fragment.appendChild(crearTarjeta(p)));
     listaProductos.appendChild(fragment);
 }
 
-// 3. Render inicial al cargar la página
-document.addEventListener("DOMContentLoaded", () => {
-    renderizarProductosAdmin();
-});
+// ---------- Inicialización ----------
 
-// Sincronizar en tiempo real cuando se actualice el catálogo (por eventos locales o desde otra pestaña)
-document.addEventListener("catalog:products-updated", () => {
+async function init() {
+    // Guard de seguridad: antes de enlazar eventos o mostrar contenido
+    if (!(await requerirAdmin())) return;
+    document.body.style.visibility = "visible";
+
+    formulario = document.getElementById("formAgregarProducto");
+    vistaPrevia = document.getElementById("vistaPrevia");
+    listaProductos = document.getElementById("listaProductos");
+    mensaje = document.getElementById("mensajeProducto");
+    inputTitulo = document.getElementById("tituloProducto");
+    selectCategoria = document.getElementById("categoriaProducto");
+    inputDescripcion = document.getElementById("descripcionProducto");
+    inputPrecio = document.getElementById("precioProducto");
+    inputStock = document.getElementById("stockProducto");
+    inputImagen = document.getElementById("imagenUrlProducto");
+    inputEditId = document.getElementById("editProductId");
+    tituloFormulario = document.getElementById("tituloFormulario");
+    subtituloFormulario = document.getElementById("subtituloFormulario");
+    btnGuardar = document.getElementById("btnGuardarProducto");
+    btnCancelar = document.getElementById("btnCancelarEdicion");
+
+    if (!formulario) return;
+
+    inputImagen.addEventListener("input", actualizarVistaPrevia);
+    vistaPrevia.addEventListener("error", () => {
+        if (vistaPrevia.src !== PLACEHOLDER_IMAGE) vistaPrevia.src = PLACEHOLDER_IMAGE;
+    });
+    formulario.addEventListener("submit", manejarEnvio);
+    btnCancelar.addEventListener("click", () => {
+        salirModoEdicion();
+        mostrarMensaje("Edición cancelada.", "aviso");
+    });
+
     renderizarProductosAdmin();
-});
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+} else {
+    init();
+}
