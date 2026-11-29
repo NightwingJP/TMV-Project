@@ -18,7 +18,7 @@
     border-color: var(--color-highlight);
 }
 
-.product-card .product-img-wrapper {
+.product-img-wrapper {
     width: 100%;
     height: 250px;
     margin-bottom: 1rem;
@@ -37,7 +37,7 @@
     background-color: rgba(159, 202, 255, 0.15);
 }
 
-.product-card .product-img-wrapper img,
+.product-img-wrapper img,
 .product-card .product-card-img {
     width: 100%;
     height: 100%;
@@ -51,8 +51,9 @@
 
 .product-card .product-card-title,
 .product-card h3 {
-    font-family: var(--font-titles);
-    font-size: 1.35rem;
+    font-family: var(--font-body);
+    font-size: 1.125rem;
+    font-weight: 700;
     color: var(--color-primary);
     margin: 0.25rem 0 0.5rem;
     line-height: 1.3;
@@ -61,7 +62,7 @@
 .product-card .product-card-desc,
 .product-card .product-desc {
     font-family: var(--font-body);
-    font-size: 0.92rem;
+    font-size: 1rem;
     color: var(--color-primary);
     line-height: 1.45;
     margin-bottom: 0.85rem;
@@ -72,10 +73,17 @@
 .product-card .product-card-price,
 .product-card .product-price {
     font-family: var(--font-body);
-    font-size: 1.3rem;
+    font-size: 1.375rem;
     font-weight: 700;
-    color: var(--color-secondary);
+    color: var(--color-primary);
+    font-variant-numeric: tabular-nums;
     margin-bottom: 1rem;
+}
+
+.product-card .product-card-stock {
+    font-size: 1rem;
+    line-height: 1.3;
+    margin-bottom: 0.5rem;
 }
 
 /* Fila del botón de carrito y el corazón de favoritos */
@@ -90,28 +98,12 @@
 .product-card .btn-card-action {
     flex: 1;
     min-width: 0;
-    height: 40px;
-    padding: 0 0.75rem;
-    font-size: 0.9rem;
-    white-space: nowrap;
-    border-radius: 8px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    padding-inline: 0.65rem;
+    overflow-wrap: anywhere;
 }
 
-.product-card .btn-card-action:hover {
-    background-color: var(--color-primary);
-    transform: translateY(-1px);
-}
-
-.product-card .btn-card-action:active {
-    transform: translateY(0);
-}
-
-.product-card .btn-card-action.in-cart {
-    background-color: var(--color-primary);
+.product-card .btn-card-action.in-cart:not(:disabled) {
+    --button-bg: var(--color-primary);
     box-shadow: 0 3px 8px rgba(0, 50, 89, 0.2);
 }
 

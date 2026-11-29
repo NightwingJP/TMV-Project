@@ -4,13 +4,6 @@
 
 /* SECCIÓN: PERFIL INSTITUCIONAL */
 .perfil-institucional {
-    background-color: var(--color-bg-light); /* Fondo azul destacado */
-    border: 1px solid var(--color-highlight);
-    border-radius: 0.5rem;
-    padding: clamp(1.5rem, 3vw, 2.5rem);
-    margin-bottom: 3rem;
-    box-shadow: 0 4px 12px rgba(0, 50, 89, 0.08);
-    /* Flexbox interno para dividir texto e imagen */
     display: flex;
     flex-wrap: wrap;
     gap: 2rem;
@@ -19,14 +12,13 @@
 
 .perfil-texto {
     flex: 1;
-    min-width: 280px;
+    min-width: min(100%, 280px);
 }
 
 .perfil-texto h2 {
     font-family: var(--font-titles);         /* Tipografía de títulos oficial */
     font-size: 2.5rem;
     color: var(--color-primary);             /* Azul oscuro principal */
-    border-bottom: 2px solid var(--color-accent);
     display: inline-block;
     padding-bottom: 0.5rem;
     margin-bottom: 1.5rem;
@@ -46,17 +38,18 @@
 
 .perfil-imagen {
     flex: 1;
-    min-width: 280px;
+    min-width: min(100%, 280px);
     text-align: center;
 }
 
 .perfil-imagen img {
-    max-width: 100%;
-    height: auto;
-    border-radius: 0.5rem;
-    box-shadow: 0 4px 8px rgba(0, 50, 89, 0.15);
     display: block;
-    margin: 0 auto;
+    width: min(100%, 520px);
+    height: auto;
+    margin-inline: auto;
+    border: 3px solid #ffffff;
+    border-radius: 1rem;
+    box-shadow: 0 12px 32px rgba(0, 50, 89, 0.12);
 }
 
 /* SECCIÓN: MISIÓN Y VISIÓN */

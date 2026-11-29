@@ -68,7 +68,7 @@ export function renderPagination(container, {
     const prevLi = document.createElement("li");
     const prevBtn = document.createElement("button");
     prevBtn.type = "button";
-    prevBtn.className = "pagination-btn pagination-prev";
+    prevBtn.className = "btn-tmv-outline pagination-btn pagination-prev";
     prevBtn.innerHTML = "&laquo; Anterior";
     prevBtn.setAttribute("aria-label", "Ir a la página anterior");
 
@@ -91,7 +91,7 @@ export function renderPagination(container, {
         const pageLi = document.createElement("li");
         const pageBtn = document.createElement("button");
         pageBtn.type = "button";
-        pageBtn.className = "pagination-btn pagination-number";
+        pageBtn.className = "btn-tmv-outline pagination-btn pagination-number";
         pageBtn.textContent = String(page);
         pageBtn.setAttribute("aria-label", `Ir a la página ${page}`);
 
@@ -114,7 +114,7 @@ export function renderPagination(container, {
     const nextLi = document.createElement("li");
     const nextBtn = document.createElement("button");
     nextBtn.type = "button";
-    nextBtn.className = "pagination-btn pagination-next";
+    nextBtn.className = "btn-tmv-outline pagination-btn pagination-next";
     nextBtn.innerHTML = "Siguiente &raquo;";
     nextBtn.setAttribute("aria-label", "Ir a la página siguiente");
 

@@ -1,0 +1,89 @@
+.allies-page {
+    padding-bottom: clamp(1.5rem, 5vw, 4rem);
+}
+
+.allies-layout {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 3rem);
+}
+
+.allies-support {
+    padding: clamp(1.25rem, 5vw, 3.5rem);
+    border-radius: 1rem;
+}
+
+.allies-hero {
+    text-align: center;
+}
+
+.allies-hero h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    line-height: 1.12;
+    margin-bottom: 0.75rem;
+}
+
+.allies-hero p {
+    max-width: 52ch;
+    margin-inline: auto;
+    font-size: clamp(1rem, 2vw, 1.25rem);
+}
+
+.allies-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 1px solid var(--color-bg-soft);
+    border-radius: 0.75rem;
+}
+
+.allies-options article {
+    padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.allies-options article + article {
+    border-inline-start: 1px solid var(--color-bg-soft);
+}
+
+.allies-options h2,
+.allies-support h2 {
+    font-size: clamp(1.3rem, 2.5vw, 1.85rem);
+    line-height: 1.25;
+    margin-bottom: 0.5rem;
+}
+
+.allies-options p,
+.allies-support p {
+    max-width: 55ch;
+}
+
+.allies-support {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    background-color: var(--color-primary);
+    color: #fff;
+}
+
+.allies-support > div {
+    flex: 1 1 28rem;
+}
+
+.allies-support h2 {
+    color: inherit;
+}
+
+@media (max-width: 42rem) {
+    .allies-options {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .allies-options article + article {
+        border-inline-start: 0;
+        border-block-start: 1px solid var(--color-bg-soft);
+    }
+
+    .allies-support .btn-tmv-light {
+        width: 100%;
+    }
+}

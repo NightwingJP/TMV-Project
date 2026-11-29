@@ -10,4 +10,16 @@ document.addEventListener("DOMContentLoaded", () => {
     initNotebookToggle();
     initRegistroUsuario();
     initLoginUsuario();
+
+    document.querySelectorAll(".auth-password-toggle").forEach((button) => {
+        const input = document.getElementById(button.getAttribute("aria-controls"));
+        const setVisible = (visible) => {
+            input.type = visible ? "text" : "password";
+            button.setAttribute("aria-pressed", String(visible));
+        };
+
+        button.addEventListener("click", () => setVisible(input.type === "password"));
+        input.form.addEventListener("reset", () => setVisible(false));
+        button.hidden = false;
+    });
 });

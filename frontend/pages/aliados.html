@@ -6,10 +6,10 @@
     <meta name="description" content="Déjanos ser tu aliado - TMV. Accede a compras corporativas, carrito de pedidos y opciones de registro.">
     <title>Déjanos ser tu aliado - TMV</title>
 
-    <!-- Google Fonts: Patrick Hand & Comic Neue -->
+    <!-- Google Fonts: Bree Serif & Comic Neue -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:ital,wght@0,400;0,700;1,400&family=Patrick+Hand&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Comic+Neue:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 
     <!-- Estilos Personalizados en Vanilla CSS -->
     <link rel="stylesheet" href="../styles/main.css">
@@ -23,12 +23,16 @@
     <div id="header-container"></div>
 
     <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
-    <main class="main-content py-5">
-        <div class="container text-center">
-            <h1>Déjanos ser tu aliado</h1>
-            <p>Alianzas comerciales estratégicas, precios preferenciales y gestión eficiente de pedidos.</p>
+    <main class="main-content allies-page">
+        <header class="allies-hero inner-page-hero">
+            <div class="container">
+                <h1>Déjanos ser tu aliado</h1>
+                <p>Alianzas comerciales estratégicas, precios preferenciales y gestión eficiente de pedidos.</p>
+            </div>
+        </header>
 
-            <section>
+        <div class="container allies-layout">
+            <section class="allies-options" aria-label="Opciones de compra">
                 <article>
                     <h2>Opción 1: Compra con Registro</h2>
                     <p>Creación de usuario y contraseña para acceder al historial de compras, seguimiento de pedidos y tarifas especiales.</p>
@@ -40,14 +44,12 @@
                 </article>
             </section>
 
-            <section>
-                <h2>¿Tienes dudas o inconvenientes con un pedido en curso?</h2>
-                <p>Nuestro equipo de atención al cliente está listo para ayudarte en todo momento.</p>
+            <section class="allies-support" aria-labelledby="allies-support-title">
                 <div>
-                    <a href="contactanos.html" class="btn-tmv">
-                        ¿Tienes problemas con tu pedido?
-                    </a>
+                    <h2 id="allies-support-title">¿Tienes dudas o inconvenientes con un pedido en curso?</h2>
+                    <p>Nuestro equipo de atención al cliente está listo para ayudarte en todo momento.</p>
                 </div>
+                <a href="contactanos.html" class="btn-tmv-light">¿Tienes problemas con tu pedido?</a>
             </section>
         </div>
     </main>
@@ -57,6 +59,5 @@
 
     <!-- Scripts de la Aplicación -->
     <script type="module" src="../scripts/main.js"></script>
-    <script type="module" src="../scripts/pages/allies.js"></script>
 </body>
 </html>

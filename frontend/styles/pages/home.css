@@ -4,28 +4,15 @@
    ========================================================================== */
 
 /* ---------- Hero Section ---------- */
-.hero-section {
-    padding: 3.5rem 0 3.5rem;
-    background: linear-gradient(180deg, #f0f6ff 0%, #ffffff 100%);
-    border-bottom: 1px solid rgba(0, 50, 89, 0.08);
-}
-
 .hero-grid {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     align-items: center;
-    justify-content: space-between;
-    gap: 3rem;
-    flex-wrap: wrap;
-}
-
-.hero-content {
-    flex: 1 1 480px;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
 }
 
 .hero-badge {
     display: inline-block;
-    background-color: var(--color-bg-soft);
-    color: var(--color-primary);
     font-size: 0.85rem;
     font-weight: 700;
     padding: 0.35rem 0.9rem;
@@ -36,7 +23,7 @@
 }
 
 .hero-title {
-    font-size: 2.6rem;
+    font-size: clamp(2rem, 4vw, 2.6rem);
     line-height: 1.15;
     margin-bottom: 1rem;
     color: var(--color-primary);
@@ -56,7 +43,6 @@
 }
 
 .hero-media {
-    flex: 1 1 400px;
     display: flex;
     justify-content: center;
 }
@@ -67,7 +53,7 @@
     overflow: hidden;
     box-shadow: 0 12px 32px rgba(0, 50, 89, 0.12);
     border: 3px solid #ffffff;
-    max-width: 520px;
+    max-width: 580px;
     width: 100%;
 }
 
@@ -75,28 +61,12 @@
     width: 100%;
     height: auto;
     display: block;
-    object-fit: cover;
-    aspect-ratio: 16 / 10;
 }
 
-/* Botón Outline reutilizable */
-.btn-tmv-outline {
-    background-color: transparent;
-    color: var(--color-secondary);
-    font-family: var(--font-body);
-    font-weight: 700;
-    border: 2px solid var(--color-secondary);
-    border-radius: 0.375rem;
-    padding: 0.65rem 1.4rem;
-    cursor: pointer;
-    text-decoration: none;
-    display: inline-block;
-    transition: all 0.2s ease;
-}
-
-.btn-tmv-outline:hover {
-    background-color: var(--color-secondary);
-    color: #ffffff;
+@media (max-width: 820px) {
+    .hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 /* ---------- Barra de Confianza (Trust Bar) ---------- */
@@ -494,44 +464,4 @@
     justify-content: center;
     gap: 1.25rem;
     flex-wrap: wrap;
-}
-
-.btn-tmv-light {
-    background-color: #ffffff;
-    color: var(--color-primary);
-    font-family: var(--font-body);
-    font-weight: 700;
-    border: none;
-    border-radius: 0.375rem;
-    padding: 0.85rem 1.75rem;
-    cursor: pointer;
-    text-decoration: none;
-    display: inline-block;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-.btn-tmv-light:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-    background-color: #f0f6ff;
-}
-
-.btn-tmv-outline-light {
-    background-color: transparent;
-    color: #ffffff;
-    font-family: var(--font-body);
-    font-weight: 700;
-    border: 2px solid rgba(255, 255, 255, 0.8);
-    border-radius: 0.375rem;
-    padding: 0.75rem 1.6rem;
-    cursor: pointer;
-    text-decoration: none;
-    display: inline-block;
-    transition: all 0.2s ease;
-}
-
-.btn-tmv-outline-light:hover {
-    background-color: rgba(255, 255, 255, 0.15);
-    border-color: #ffffff;
 }

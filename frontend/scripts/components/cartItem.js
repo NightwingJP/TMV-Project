@@ -69,7 +69,7 @@ export function createCartItem(product, { onQuantityChange, onRemove } = {}) {
     // Botón para eliminar del carrito
     const btnRemove = document.createElement("button");
     btnRemove.type = "button";
-    btnRemove.className = "cart-remove-button";
+    btnRemove.className = "btn-tmv-quiet cart-remove-button";
     btnRemove.innerHTML = `
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="3 6 5 6 21 6"></polyline>
