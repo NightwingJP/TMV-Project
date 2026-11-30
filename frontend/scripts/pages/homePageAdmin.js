@@ -8,7 +8,8 @@ import {
     fetchProducts,
     createProduct,
     updateProduct,
-    deleteProduct
+    deleteProduct,
+    normalizarUrlImagen
 } from "../services/product-service.js";
 
 const PLACEHOLDER_IMAGE = "https://placehold.co/300x240?text=TMV+Producto";
@@ -63,7 +64,7 @@ function manejarErrorSesion(error) {
 // ---------- Formulario: modos crear / editar ----------
 
 function actualizarVistaPrevia() {
-    const url = inputImagen.value.trim();
+    const url = normalizarUrlImagen(inputImagen.value);
     vistaPrevia.src = url || PLACEHOLDER_IMAGE;
 }
 
@@ -118,7 +119,7 @@ function leerYValidarFormulario() {
     const precio = Number(inputPrecio.value);
     const stockTexto = inputStock.value.trim();
     const stock = Number(stockTexto);
-    const imagen = inputImagen.value.trim();
+    const imagen = normalizarUrlImagen(inputImagen.value);
 
     if (!titulo || titulo.length > MAX_TITULO) {
         return { error: `El nombre es obligatorio y admite hasta ${MAX_TITULO} caracteres.` };
