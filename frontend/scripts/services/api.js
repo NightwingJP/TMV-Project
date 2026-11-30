@@ -4,7 +4,7 @@
 
 import { obtenerToken, limpiarSesionJWT } from "../auth/sessionStorage.js";
 
-export const API_BASE_URL = "http://localhost:8080";
+export const API_BASE_URL = "https://tmv-project-6fb99.containers.snapdeploy.app";
 
 function errorDeComunicacion(cause, signal) {
     const cancelada = cause?.name === "AbortError" || signal?.aborted;
