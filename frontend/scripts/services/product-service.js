@@ -7,6 +7,28 @@ import { apiFetch } from "./api.js";
 const DEFAULT_PRODUCT_IMAGE = "../assets/images/products/perfil-tmv.jpg";
 
 /**
+ * Convierte enlaces de visor de Google Drive a URL directa de imagen.
+ * @param {string} url
+ * @returns {string}
+ */
+export function normalizarUrlImagen(url) {
+    const limpia = typeof url === "string" ? url.trim() : "";
+    if (!limpia) return "";
+
+    const matchFile = limpia.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+    if (matchFile) {
+        return `https://lh3.googleusercontent.com/d/${matchFile[1]}`;
+    }
+
+    const matchOpen = limpia.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?[^#]*[?&]id=([a-zA-Z0-9_-]+)/);
+    if (matchOpen) {
+        return `https://lh3.googleusercontent.com/d/${matchOpen[1]}`;
+    }
+
+    return limpia;
+}
+
+/**
  * Convierte un ProductoDTO del backend al formato esperado por el catálogo del frontend.
  * @param {object} dto
  * @returns {object}
@@ -17,7 +39,7 @@ export function mapDtoToProduct(dto) {
         title: dto.nombreProducto || "Producto sin nombre",
         price: Number(dto.precio) || 0,
         description: dto.descripcion || "Sin descripción disponible.",
-        image: dto.imagenProducto || DEFAULT_PRODUCT_IMAGE,
+        image: normalizarUrlImagen(dto.imagenProducto) || DEFAULT_PRODUCT_IMAGE,
         category: dto.categoria || "General",
         stock: Number(dto.stock ?? 0),
         fechaIngreso: dto.fechaIngreso || null
@@ -34,7 +56,7 @@ export function mapProductToDto(product) {
         nombreProducto: product.title,
         precio: Number(product.price),
         descripcion: product.description || "",
-        imagenProducto: product.image || "",
+        imagenProducto: normalizarUrlImagen(product.image),
         categoria: product.category,
         stock: product.stock !== undefined && product.stock !== null ? Number(product.stock) : 0
     };
